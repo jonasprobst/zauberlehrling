@@ -1,0 +1,21 @@
+.cr,.kid,.owl{display:block;width:100%;height:100%;overflow:visible}
+.breathe{transform-origin:50% 95%;transform-box:view-box;animation:breathe 2.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.025,.965)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.06)}}
+.pup{animation:look 7s ease-in-out infinite}
+@keyframes look{0%,28%,100%{transform:translate(0,0)}34%,52%{transform:translate(-3px,1px)}60%,82%{transform:translate(3px,0)}}
+.m-sad,.m-joy,.m-oh,.cheek,.lid{display:none}
+.cursed .m-sad,.cursed .lid,.joy .m-joy,.joy .cheek,.hit .m-oh{display:block}
+.armL{animation:arm 1.7s ease-in-out infinite}.armR{animation:arm 1.7s ease-in-out -.85s infinite reverse}
+@keyframes arm{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
+.joy .armL,.joy .armR{animation-duration:.6s}
+.wing{animation:wing .9s ease-in-out infinite}
+@keyframes wing{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(13deg)}}
+.flick{transform-origin:100px 188px;animation:flick .5s ease-in-out infinite alternate}.f2{animation-duration:.37s}
+@keyframes flick{from{transform:scale(1,.97) skewX(-1.5deg)}to{transform:scale(.97,1.04) skewX(2deg)}}
+.bobb{animation:bobb 3s ease-in-out infinite}@keyframes bobb{50%{transform:translateY(-9px)}}
+.bub{animation:bub 3s ease-in infinite}.b2{animation-delay:-1s}.b3{animation-delay:-2s}
+@keyframes bub{0%{transform:translateY(8px)}100%{transform:translateY(-48px);opacity:0}}
+.twk{transform-box:fill-box;transform-origin:center;animation:twk 1.6s ease-in-out infinite}
+@keyframes twk{0%,100%{transform:scale(0)}50%{transform:scale(1.2) rotate(45deg)}}
