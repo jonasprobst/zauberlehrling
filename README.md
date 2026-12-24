@@ -7,7 +7,7 @@ Ein Abenteuer für mutige Zauberer, die lesen lernen: Lies Silben laut, besiege 
 ## So wird gespielt
 
 1. **Zauberer anlegen** und einmal A, E, I, O und U sagen. So lernt der Zauberstab deine Stimme.
-2. **Durch den Dungeon gehen:** Tippe auf die Pfeile. Tippe auch auf komische Sachen an den Wänden!
+2. **Durch den Dungeon gehen:** Tippe auf die Pfeile. Tippe auch auf die komischen Sachen, die du unterwegs findest!
 3. **Monster besiegen:** Lies die Silbe fünfmal laut. Dann gehört die Rune dir.
 4. **Boss besiegen:** Lies deine fünf Runen einzeln und danach alle zusammen als Zauberspruch.
 5. **Zauberbuch füllen:** Jeder Spruch kommt in dein Buch. Lies ihn dort nochmal, und er zaubert wieder.
@@ -35,5 +35,13 @@ Das Spiel merkt sich, was schon gelesen wurde: Neue Silben und schwierige kommen
 ## Entwicklung
 
 Die Idee hinter dem Spiel steht in [CONCEPT.md](CONCEPT.md). Kein Build, keine Abhängigkeiten. `npm start` startet das Spiel auf http://localhost:8000, `npm test` prüft Gehör, Silbenauswahl und Dungeon.
+
+| Ordner | Inhalt |
+| --- | --- |
+| `js/scene.js`, `js/films.js`, `js/actor.js` | Räume und Wege, Türszenen, Monster und Bosse |
+| `js/art.js`, `js/fx.js`, `js/sound.js` | Bilder laden und färben, Zauber, Töne |
+| `js/words.js`, `js/ear.js`, `js/voice.js` | Silben, Vokal-Erkennung, Mikrofon und Vorlesen |
+| `img/`, `snd/` | Bilder und Töne, mit KI erzeugt (fal.ai) |
+| `art/` | Entwürfe und die Testseite für 3.1, vom Spiel nicht benutzt |
 
 Schriften: [Andika](https://software.sil.org/andika/) und [OpenDyslexic](https://opendyslexic.org/), Lizenzen in `fonts/`.

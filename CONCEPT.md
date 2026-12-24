@@ -1,4 +1,4 @@
-# Dungeon der Runen – Concept for 3.0
+# Dungeon der Runen – Concept (3.0, look updated in 3.1)
 
 *Locked. Changes from here on are decided together.*
 
@@ -23,25 +23,25 @@ Children who know most letters and are starting to read syllables, especially th
 **Gate → 5 monsters → iron door → boss → spell book**
 
 ### 1. Walk
-Torch-lit corridors, seen through the hero's eyes, with arrows and forks. No two look the same: different stone, floors and silly things to discover and poke. How many corridors and forks come before the next monster varies a little, so it feels like exploring. The next monster can already be seen as a dark shape in the distance.
+Torch-lit corridors, seen through the hero's eyes, with arrows and forks. Most rooms are empty; three or four per dungeon hide one silly thing to tap, never the same ones as last time (and very rarely a skeleton on the toilet). Tapping only moves the thing itself, briefly. How many corridors and forks come before the next monster varies a little, so it feels like exploring. The next monster can already be seen as a dark shape in the distance.
 
 ### 2. Monsters: learn the syllable
-Small dungeon creatures such as slime blobs, bats and skeletons. There are many kinds, so runs differ. Each one guards one syllable. Read it five times to win:
+Small dungeon creatures such as slime blobs, bats and skeletons, clearly smaller than a boss, and always in an otherwise empty room. There are many kinds, so runs differ. Each one guards one syllable. Read it five times to win:
 
 > **RA · RA · RA · RA · RA**
 
 Every reading is a hit. Then the syllable becomes a glowing rune in its own colour and takes its place at the top of the screen.
 
 ### 3. Boss: cast the spell
-This is the heart of the game. The five runes unlock the iron door, and a cutscene introduces the boss. There are three to begin with, each with its own entrance, attacks and way of losing: **Steingott**, **Knochenkönig** and **Drachenmutter**. More can follow. The five runes line up as a nonsense spell:
+This is the heart of the game. The five runes fly into the sleeping skull lock of the iron door, each one spoken on the way. The door opens on two glowing eyes, and the boss introduces itself. There are three to begin with, each with its own entrance, attacks and way of losing: **Steingott**, **Knochenkönig** and **Drachenmutter**. More can follow. The five runes line up as a nonsense spell:
 
 > **KE · LI · RA · MO · TU**
 
-1. **Charge:** read the runes one by one. Each one breaks a piece off the boss, who gets angrier and strikes back. The runes shield you, so nothing can happen to you.
+1. **Charge:** read the runes one by one. Each one hurts the boss, who gets weaker, complains, and strikes back twice. The runes shield you, so nothing can happen to you.
 2. **Cast:** say the whole spell in one go, **KELIRAMOTU!** The screen goes dark, all five colours shoot out, and the boss falls.
 
 ### 4. Reward: the book of magic
-The spell is written into your spell book, on its own page with the defeated boss. The book fills up dungeon by dungeon. Open a page and read the spell aloud, and you see its magic again.
+The boss leaves in a silly way: the king runs off in his underpants, the stone god goes back to sleep with his teddy, the dragon's egg hatches. Then the book drops in, opens, and the spell is written into it, on its own page with the defeated boss. The book fills up dungeon by dungeon. Open a page and read the spell aloud, and you see its magic again.
 
 ## When it goes wrong
 
@@ -71,7 +71,7 @@ No syllable from the last dungeon comes straight back. When a step is going well
 
 ## Look and feel
 
-- Cartoon fantasy: dark dungeon, warm torchlight, strong colours, thick atmosphere. Exciting and cool, but also silly. No jump scares.
+- Bold inked comic pictures. Cartoon fantasy: dark dungeon, warm torchlight, strong colours, thick atmosphere. Exciting and cool, but also silly. No jump scares.
 - The original cast returns, redrawn: Knochiger, Schleimritter, Geisterhund, Sumpfkröte and the rest.
 - Beaten monsters go out with a joke: the skeleton falls apart and looks for its head.
 - Short cutscenes, always skippable: the gate, the boss entrance, the spell book.

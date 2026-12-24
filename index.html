@@ -9,11 +9,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐉</text></svg>">
 <link rel="preload" href="fonts/andika-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/creatures.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div id="world"><canvas id="bg"></canvas><div id="actor" hidden></div></div>
+<div id="world"><div id="bg"></div><div id="dim"></div><div id="actor" hidden></div></div>
+<canvas id="fx"></canvas>
 <div id="play" hidden>
   <header id="hud"><button class="round" id="leave" aria-label="Zurück">🏰</button><div id="runes"></div></header>
   <div id="name"></div>
@@ -21,8 +21,7 @@
   <div id="wand" class="off"></div>
   <div id="desk" class="off"><div id="slots"></div><button id="tablet" aria-label="Silbe anhören"><span id="rune"></span><small>👂</small></button><div id="meter"><i></i><b>🎤</b></div></div>
 </div>
-<canvas id="fx"></canvas>
-<div id="film" hidden><div id="title"></div><p id="speech"></p><button id="skip">Weiter ▸▸</button></div>
+<div id="film" hidden><div id="row"></div><div id="title"></div><p id="speech"></p><button id="skip">Weiter ▸▸</button></div>
 <div id="flash"></div>
 <div id="screen"></div>
 <div id="bubble" role="status" hidden></div>
