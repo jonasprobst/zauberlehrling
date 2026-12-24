@@ -1,49 +1,62 @@
-// What gets read at each level. `vowel` is what the ear listens for (null = any voice).
-export const CONSONANTS = ['M','L','S','N','R','F','W','B','D','G','H','J','K','P','T','V','Z'];
-export const VOWEL_LIST = ['A','E','I','O','U'];
-const EASY = ['M','L','S','N','R','F','W'];
-const BLENDS = ['Sch','Bl','Br','Fl','Fr','Gl','Gr','Kl','Kr','Pl','Tr','Schl','Schn'];
+// Which syllables are read. The order of the steps follows syllable-based
+// reading training (Reuter-Liehr): open before closed, sounds you can hold
+// before hard ones, clusters last. The list itself is our own.
+export const STEPS = [
+  { hint: 'Offen, weiche Laute', list: 'MA ME MI MO MU LA LE LI LO LU SA SE SI SO SU NA NE NI NO NU RA RE RI RO RU FA FE FI FO FU WA WE WI WO' },
+  { hint: 'Offen, harte Laute', list: 'BA BE BI BO BU DA DE DI DO DU GA GE GI GO GU KA KE KI KO KU PA PE PI PO PU TA TE TI TO TU HA HE HI HO HU ZA ZE ZI ZO ZU JA JO JU' },
+  { hint: 'Geschlossen', list: 'MAL MAN MIN MOS MUS LAM LIN LON LUS SAL SIL SIN SON NAS NIL ROL RIN RUM FAL FEN FIN WAL WIN WOL BAL BEN BIN BUS DAM DIN DOR GAR GOL KAN KIN KOM KUR PAN PIL POL TAN TIN TON TUR HAL HIN HUN' },
+  { hint: 'Zwei Laute, weich', list: 'FLA FLE FLI FLO FLU FRA FRE FRI FRO SCHLA SCHLI SCHLO SCHLU SCHMA SCHMI SCHMU SCHNA SCHNE SCHNI SCHNU SCHRA SCHRI SCHRO SCHWA SCHWI' },
+  { hint: 'Zwei Laute, hart', list: 'BLA BLE BLI BLO BLU BRA BRE BRI BRO BRU DRA DRE DRI DRO GLA GLI GLO GRA GRE GRI GRO GRU KLA KLE KLI KLO KRA KRE KRI KRO KRU PLA PLI PLO TRA TRE TRI TRO TRU STRA STRO' },
+].map(s => ({ ...s, list: s.list.split(' ') }));
 
-export const LEVELS = [
-  { name: 'Funke',   example: 'MA',    hint: 'Grosse Buchstaben', easy: true },
-  { name: 'Flamme',  example: 'ma',    hint: 'Kleine Buchstaben' },
-  { name: 'Blitz',   example: 'Schna', hint: 'Knifflige Anfänge' },
-  { name: 'Stern',   example: 'Ho·se', hint: 'Ganze Wörter' },
-];
+export const CONSONANTS = 'M L S N R F W B D G K P T H Z J'.split(' ');
+export const vowelOf = s => s.match(/[AEIOU]/)[0];
+export const onsetOf = s => s.split(/[AEIOU]/)[0];
+export const show = (s, style) => style === 'klein' ? s.toLowerCase() : style === 'Gross' ? s[0] + s.slice(1).toLowerCase() : s;
 
-export const WORDS = `Ho-se 👖|Na-se 👃|Ro-se 🌹|Lö-we 🦁|Ha-se 🐰|Ta-xi 🚕|So-fa 🛋️|Au-to 🚗|Ti-ger 🐯|Ka-mel 🐫|Del-fin 🐬|Ku-chen 🍰|Blu-me 🌼|Af-fe 🐵|Kat-ze 🐱|Spin-ne 🕷️|Son-ne ☀️|Schne-cke 🐌|Dra-che 🐉|Vo-gel 🐦|Piz-za 🍕|Be-sen 🧹|Kro-ne 👑|Kä-se 🧀|Ker-ze 🕯️|To-ma-te 🍅|Ba-na-ne 🍌|Ra-ke-te 🚀|Me-lo-ne 🍉|Zi-tro-ne 🍋|E-le-fant 🐘|Ro-bo-ter 🤖|Pin-gu-in 🐧|Gi-tar-re 🎸|Scho-ko-la-de 🍫`
-  .split('|').map(w => { const [s, pic] = w.split(' '); return { parts: s.split('-'), pic }; });
-
-export function defaultLetters(level) {
-  return { cons: (LEVELS[level].easy ? EASY : CONSONANTS).slice(), vows: VOWEL_LIST.slice() };
+/** What this child may get, given the step and the letters adults allow. */
+export function pool(p, step = p.step) {
+  const ok = s => [...s.replace('SCH', 'S')].every(c => 'AEIOU'.includes(c) || !p.off.includes(c));
+  return STEPS.slice(0, step + 1).flatMap((st, i) => st.list.filter(ok).map(s => ({ s, step: i })));
 }
 
-const cap = s => s[0].toUpperCase() + s.slice(1).toLowerCase();
+const family = s => s.startsWith('SCH') ? 'SCH' : onsetOf(s);
+const TWINS = ['BD', 'DB', 'GK', 'KG', 'BP', 'PB', 'DT', 'TD', 'MN', 'NM'];
+/** Easily confused beginnings (BA/DA) should not meet in one dungeon. */
+const clash = (a, b) => vowelOf(a) === vowelOf(b) && TWINS.includes(onsetOf(a) + onsetOf(b));
 
-export function pool(profile) {
-  const { level, cons, vows } = profile;
-  if (level === 3) return WORDS.map(w => ({ key: w.parts.join(''), parts: w.parts, pic: w.pic, vowel: null }));
-  const starts = level === 2 ? BLENDS : cons;
-  return starts.flatMap(c => vows.map(v => {
-    const s = c + v;
-    return { key: s.toUpperCase(), parts: [level === 0 ? s.toUpperCase() : level === 1 ? s.toLowerCase() : cap(s)], vowel: v };
-  }));
+/**
+ * Five syllables for the next dungeon: up to two that were difficult, the rest
+ * the ones not seen for longest. Nothing from the last dungeon comes back
+ * unless the letters allowed leave no other choice.
+ */
+export function pickFive(p, rnd = Math.random) {
+  const st = s => p.syl[s] || { hard: 0, seen: 0 }, out = [];
+  const all = pool(p).map(x => ({ ...x, r: rnd() }));
+  // strictness: 0 = only different, 1 = not from the last dungeon, 2 = also well mixed
+  const fits = (x, strict) => !out.includes(x.s) && (strict < 1 || !p.runs || st(x.s).seen !== p.runs)
+    && (strict < 2 || (out.filter(o => vowelOf(o) === vowelOf(x.s)).length < 2 && !out.some(o => clash(o, x.s) || family(o) === family(x.s))));
+  const take = (list, n, strict = 2) => { for (const x of list) { if (n <= 0) break; if (fits(x, strict)) { out.push(x.s); n--; } } };
+  take(all.filter(x => st(x.s).hard > 0).sort((a, b) => st(b.s).hard - st(a.s).hard || a.r - b.r), 2);
+  // new ones: mostly from the current step, one from easier ones
+  const fresh = l => l.sort((a, b) => st(a.s).seen - st(b.s).seen || a.r - b.r);
+  take(fresh(all.filter(x => x.step === p.step)), out.length ? 2 : 3);
+  take(fresh(all.filter(x => x.step < p.step)), 5 - out.length);
+  take(fresh([...all]), 5 - out.length);
+  for (const strict of [1, 0]) take(fresh([...all]), 5 - out.length, strict);
+  while (out.length < 5) out.push(all[Math.floor(rnd() * all.length)].s);
+  return out.map(s => [rnd(), s]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 }
 
-/** Pick n items; ones that were hard before turn up more often. */
-export function pick(profile, n, rnd = Math.random) {
-  const all = pool(profile), out = [];
-  while (out.length < n) {
-    let left = all.filter(i => !out.some(o => o.key === i.key));
-    // tiny custom letter sets may have to repeat, but never twice in a row
-    if (!left.length) left = all.length > 1 ? all.filter(i => i.key !== out.at(-1).key) : all;
-    const weight = i => { const s = profile.stats[i.key]; return s ? Math.min(6, Math.max(0.5, 1 + s.miss * 1.5 - s.ok * 0.2)) : 1; };
-    let r = rnd() * left.reduce((s, i) => s + weight(i), 0);
-    out.push(left.find(i => (r -= weight(i)) <= 0) || left.at(-1));
+/** After a dungeon: `trouble` maps syllable -> misses or requests for help. */
+export function learn(p, five, trouble) {
+  p.runs++;
+  for (const s of new Set(five)) {
+    const e = p.syl[s] ??= { hard: 0, seen: 0, n: 0 };
+    e.seen = p.runs; e.n++;
+    e.hard = trouble[s] ? Math.min(6, e.hard + trouble[s]) : Math.max(0, e.hard - 1);
   }
-  return out;
+  const now = pool(p).filter(x => x.step === p.step), known = now.filter(x => p.syl[x.s]?.n && !p.syl[x.s].hard);
+  if (p.auto && p.step < STEPS.length - 1 && known.length >= now.length * 0.6) { p.step++; return true; }
+  return false;
 }
-
-export const plain = item => item.parts.join('');
-/** Spelling that German speech synthesis reads as a sound, not as letters. */
-export const spoken = item => item.vowel ? plain(item).toLowerCase() + 'h' : plain(item);

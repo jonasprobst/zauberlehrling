@@ -35,9 +35,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && mi
  * Wait until somebody has spoken.
  * min/full: ms of voice needed / at which the spell fires by itself; pause: silence that ends it.
  * onLevel(progress 0..1, loudness 0..1) runs on every slice.
- * Resolves { frames, heard } or null if `signal` aborts.
+ * Resolves { frames, heard } or null if `signal` aborts. With `short`, a voice
+ * that stops too early resolves as { short: true } instead of being forgotten.
  */
-export function listen({ min = 170, full = 900, pause = 260, onLevel = () => {}, signal, online = false }) {
+export function listen({ min = 170, full = 900, pause = 260, onLevel = () => {}, signal, online = false, short = false }) {
   return new Promise(resolve => {
     let frames = [], voiced = 0, silent = 0, last = performance.now();
     const heard = []; let sr;
@@ -67,6 +68,7 @@ export function listen({ min = 170, full = 900, pause = 260, onLevel = () => {},
       }
       onLevel(Math.min(1, voiced / full), Math.min(1, f.rms * 6));
       if (voiced >= full || (voiced >= min && silent > pause)) end({ frames, heard });
+      else if (short && voiced > 200 && silent > pause * 1.4) end({ frames, heard, short: true });
       else if (silent > pause * 2) { frames = []; voiced = 0; }
     }, 25);
     if (signal?.aborted) stop(); else signal?.addEventListener('abort', stop);
@@ -74,7 +76,7 @@ export function listen({ min = 170, full = 900, pause = 260, onLevel = () => {},
 }
 export const learnVowel = frames => vowelPart(frames, 0.1);
 
-// ── Eule Ulla speaks ──
+// ── the game speaks ──
 let german;
 const findVoice = () => { const v = speechSynthesis.getVoices().filter(v => v.lang.startsWith('de')); german = v.find(x => /Anna|Petra|Google|Katja|natural/i.test(x.name)) || v[0]; };
 if (window.speechSynthesis) { findVoice(); speechSynthesis.addEventListener?.('voiceschanged', findVoice); }
@@ -83,13 +85,13 @@ export const canSpeak = () => !!window.speechSynthesis && !!german;
 /** iOS only lets a page talk if the first words come straight from a tap. */
 export const prime = () => window.speechSynthesis?.speak(new SpeechSynthesisUtterance(''));
 
-/** Speaks and keeps the ear shut meanwhile, so the owl can't cast spells. */
-export function speak(text, { rate = 0.9 } = {}) {
+/** Speaks and keeps the ear shut meanwhile, so the game can't cast spells itself. */
+export function speak(text, { rate = 0.9, pitch = 1.1 } = {}) {
   if (!canSpeak() || !db.sound) return Promise.resolve();
   return new Promise(done => {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text), guess = 900 + text.length * 95;
-    u.voice = german; u.lang = 'de-DE'; u.rate = rate; u.pitch = 1.25;
+    u.voice = german; u.lang = 'de-DE'; u.rate = rate; u.pitch = pitch;
     hush(guess);
     let over = false;
     const fin = () => { if (over) return; over = true; clearTimeout(t); mutedUntil = performance.now() + 250; done(); };

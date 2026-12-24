@@ -1,36 +1,39 @@
-# Zauberlehrling 🪄
+# Dungeon der Runen 🐉
 
-Ein Zauberspiel zum Lesenlernen: Lies laut, dann wächst dein Zauber. Befreie die verzauberten Monster und sammle sie in deinem Freundebuch.
+Ein Abenteuer für mutige Zauberer, die lesen lernen: Lies Silben laut, besiege Monster und sprich den grossen Zauberspruch gegen den Boss.
 
 **▶ [Jetzt spielen](https://jonasprobst.github.io/zauberlehrling/)** (Tablet, Handy oder Computer, mit Mikrofon)
 
 ## So wird gespielt
 
-1. **Zauberlehrling anlegen:** Name, Farbe und Lesestufe wählen. Jedes Kind hat seinen eigenen Spielstand.
-2. **Zauberstab kennenlernen:** Sag einmal A, E, I, O und U. So lernt das Spiel deine Stimme.
-3. **Tür wählen und laut lesen:** Lies, was auf der Tafel steht. Tippen zaubert nicht, nur deine Stimme!
-4. **Monster befreien:** Nach drei Zaubern ist ein Monster frei. Am Ende jeder Welt wartet ein Boss.
-5. **Sammeln:** 12 Monster, 4 Bosse, seltene Glitzer-Monster und neue Zauber fürs Lesen.
+1. **Zauberer anlegen** und einmal A, E, I, O und U sagen. So lernt der Zauberstab deine Stimme.
+2. **Durch den Dungeon gehen:** Tippe auf die Pfeile. Tippe auch auf komische Sachen an den Wänden!
+3. **Monster besiegen:** Lies die Silbe fünfmal laut. Dann gehört die Rune dir.
+4. **Boss besiegen:** Lies deine fünf Runen einzeln und danach alle zusammen als Zauberspruch.
+5. **Zauberbuch füllen:** Jeder Spruch kommt in dein Buch. Lies ihn dort nochmal, und er zaubert wieder.
 
-Du kommst nicht weiter? Tippe auf die Eule. Verlieren kann man nicht.
-
-| Stufe | Beispiel |
-| --- | --- |
-| Grosse Buchstaben | MA |
-| Kleine Buchstaben | ma |
-| Knifflige Anfänge | Schna |
-| Ganze Wörter | Ho·se |
+Tippen greift nie an, nur deine Stimme! Du kommst nicht weiter? Tippe auf die Silbe, dann hörst du sie. Verlieren kann man nicht.
 
 ## Für Eltern
 
-Das Zahnrad auf der Startseite gedrückt halten. Dort lassen sich Lesestufe, Buchstaben und die Schrift (Andika oder OpenDyslexic) einstellen, und man sieht, welche Silben noch schwierig sind.
+Das Zahnrad auf der Startseite gedrückt halten. Dort lassen sich Stufe, Buchstaben, Schreibweise und Schrift (Andika oder OpenDyslexic) einstellen, und man sieht, welche Silben noch schwierig sind.
 
-**Was das Spiel hört:** Es erkennt, ob jemand spricht, und bei Silben, ob der **Vokal** passt. Konsonanten prüft es nicht, bei ganzen Wörtern nur die Sprechdauer. Nach zwei Fehlversuchen glaubt es dem Kind immer.
+| Stufe | Beispiele |
+| --- | --- |
+| 1. Offen, weiche Laute | MA, SO, LU |
+| 2. Offen, harte Laute | KA, TO, BE |
+| 3. Geschlossen | MAL, SIN |
+| 4. Zwei Laute, weich | FLO, SCHNE |
+| 5. Zwei Laute, hart | BLA, DRO |
+
+Das Spiel merkt sich, was schon gelesen wurde: Neue Silben und schwierige kommen öfter, die vom letzten Dungeon nicht gleich wieder.
+
+**Was das Spiel hört:** Es erkennt, ob jemand spricht, und bei einzelnen Silben, ob der **Vokal** passt. Konsonanten prüft es nicht, beim ganzen Zauberspruch nur die Sprechdauer. Nach drei Fehlversuchen geht es immer weiter.
 
 **Datenschutz:** Auf Tablets und Handys wird die Stimme nur auf dem Gerät ausgewertet und nicht aufgenommen. Am Computer hilft zusätzlich die Spracherkennung des Browsers, die Ton an den Browser-Hersteller senden kann; das lässt sich im Elternbereich ausschalten. Spielstände bleiben im Browser.
 
 ## Entwicklung
 
-Kein Build, keine Abhängigkeiten. `npm start` startet das Spiel auf http://localhost:8000, `npm test` prüft Gehör und Wortauswahl.
+Die Idee hinter dem Spiel steht in [CONCEPT.md](CONCEPT.md). Kein Build, keine Abhängigkeiten. `npm start` startet das Spiel auf http://localhost:8000, `npm test` prüft Gehör, Silbenauswahl und Dungeon.
 
 Schriften: [Andika](https://software.sil.org/andika/) und [OpenDyslexic](https://opendyslexic.org/), Lizenzen in `fonts/`.

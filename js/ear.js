@@ -92,10 +92,10 @@ function timbre(buf, sr) {
 
 export const isVoice = (f, floor) => f.rms > Math.max(0.006, floor * 2.2) && f.clarity > 0.6;
 
-/** Average the vowel part of an utterance. `skip` drops the leading consonant. */
-export function vowelPart(frames, skip = 0.35) {
+/** Average the vowel part of an utterance. `skip` drops the leading consonant, `tail` the closing one. */
+export function vowelPart(frames, skip = 0.35, tail = 0) {
   const peak = Math.max(...frames.map(f => f.rms));
-  let use = frames.filter((f, i) => f.feat && i >= frames.length * skip && f.rms > peak * 0.35);
+  let use = frames.filter((f, i) => f.feat && i >= frames.length * skip && i < frames.length * (1 - tail) && f.rms > peak * 0.35);
   if (!use.length) use = frames.filter(f => f.feat);
   if (!use.length) return null;
   return use[0].feat.map((_, i) => use.reduce((s, f) => s + f.feat[i], 0) / use.length);

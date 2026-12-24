@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zauberlehrling</title>
-<meta name="description" content="Lies laut und befreie die Monster! Ein Zauberspiel zum Silbenlesen.">
-<meta name="theme-color" content="#1b1450">
+<title>Dungeon der Runen</title>
+<meta name="description" content="Lies laut und besiege die Monster! Ein Abenteuer für mutige Zauberer, die Silben lesen lernen.">
+<meta name="theme-color" content="#0a0610">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪄</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐉</text></svg>">
 <link rel="preload" href="fonts/andika-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/creatures.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<canvas id="bg"></canvas>
-<main id="fight" hidden>
-  <header id="hud"><button class="round" id="leave" aria-label="Zurück">🏠</button><div id="trail"></div><button class="round owlbtn" id="owl" aria-label="Eule fragen"></button></header>
-  <div id="monster"><div id="curse"></div><div id="puppet"></div></div>
+<div id="world"><canvas id="bg"></canvas><div id="actor" hidden></div></div>
+<div id="play" hidden>
+  <header id="hud"><button class="round" id="leave" aria-label="Zurück">🏰</button><div id="runes"></div></header>
   <div id="name"></div>
-  <div id="hero"></div>
-  <div id="desk"><div id="pips"></div><div id="tablet"><div id="rune"></div></div><div id="meter"><i></i><b>🎤</b></div></div>
-  <div id="picks"></div>
-</main>
-<div id="flash"></div>
+  <div id="arrows"></div>
+  <div id="wand" class="off"></div>
+  <div id="desk" class="off"><div id="slots"></div><button id="tablet" aria-label="Silbe anhören"><span id="rune"></span><small>👂</small></button><div id="meter"><i></i><b>🎤</b></div></div>
+</div>
 <canvas id="fx"></canvas>
+<div id="film" hidden><div id="title"></div><p id="speech"></p><button id="skip">Weiter ▸▸</button></div>
+<div id="flash"></div>
 <div id="screen"></div>
 <div id="bubble" role="status" hidden></div>
 <noscript>Für dieses Spiel muss JavaScript eingeschaltet sein.</noscript>

@@ -1,16 +1,12 @@
-import { defaultLetters } from './words.js';
-const KEY = 'zauberlehrling-2';
+const KEY = 'dungeon-der-runen-3';
 const blank = { profiles: [], font: 'andika', strict: false, online: true, sound: true };
-let data;
-try { data = { ...blank, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { data = { ...blank }; }
-export const db = data;
-export function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* private mode: play on without saving */ } }
-export function newProfile(name, color, level) {
-  const p = { id: Date.now().toString(36), name, color, level, ...defaultLetters(level), ear: null, stats: {}, album: {}, world: 0, reads: 0, spell: 0 };
-  data.profiles.push(p); save(); return p;
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const fresh = (name, color, ear = null) => ({ id: Math.random().toString(36).slice(2), name, color, ear, step: 0, auto: true, off: [], style: 'GROSS', syl: {}, runs: 0, book: [], lastBoss: null });
+
+export const db = { ...blank, ...read(KEY) };
+if (!read(KEY)) { // children from version 2 keep their name, colour and learned voice
+  const old = read('zauberlehrling-2');
+  if (old) { db.font = old.font; db.profiles = old.profiles.map(p => ({ ...fresh(p.name, p.color, p.ear), step: p.level > 1 ? 1 : 0, style: p.level === 1 ? 'klein' : 'GROSS' })); }
 }
-export function record(p, key, ok) {
-  const s = p.stats[key] ??= { ok: 0, miss: 0 };
-  if (ok) { s.ok++; p.reads++; } else s.miss++;
-  save();
-}
+export function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* private mode: play on without saving */ } }
+export function newProfile(name, color) { const p = fresh(name, color); db.profiles.push(p); save(); return p; }
