@@ -1,7 +1,7 @@
 const KEY = 'dungeon-der-runen-3';
 const blank = { profiles: [], font: 'andika', strict: false, online: true, sound: true };
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const fresh = (name, color, ear = null) => ({ id: Math.random().toString(36).slice(2), name, color, ear, step: 0, auto: true, off: [], style: 'GROSS', syl: {}, runs: 0, book: [], lastBoss: null });
+const fresh = (name, color, ear = null) => ({ id: Math.random().toString(36).slice(2), name, color, ear, step: 0, auto: true, off: [], style: 'GROSS', word: 2, syl: {}, runs: 0, book: [], lastBoss: null });
 
 export const db = { ...blank, ...read(KEY) };
 if (!read(KEY)) { // children from version 2 keep their name, colour and learned voice

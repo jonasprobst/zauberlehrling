@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STEPS, pool, pickFive, learn, vowelOf, show } from '../js/words.js';
+import { existsSync } from 'node:fs';
+import { STEPS, pool, pickFive, pickWord, learn, vowelOf, show } from '../js/words.js';
 
 const kid = extra => ({ step: 0, auto: true, off: [], syl: {}, runs: 0, ...extra });
 
@@ -55,3 +56,13 @@ test('letters can be switched off, even almost all of them', () => {
   assert.equal(pickFive(only).length, 5);
 });
 test('writing styles', () => assert.deepEqual(['GROSS', 'klein', 'Gross'].map(s => show('SCHNA', s)), ['SCHNA', 'schna', 'Schna']));
+test('the final spell is short, keeps the order and avoids what was hard and what is a real word', () => {
+  const five = ['MO', 'SCHLA', 'FA', 'BUS', 'RI'];
+  for (const n of [2, 3, 4, 5]) for (let i = 0; i < 40; i++) { const w = pickWord(five, {}, n); assert.equal(w.length, n); assert.ok(w.every((x, k) => !k || x > w[k - 1])); }
+  for (let i = 0; i < 40; i++) assert.ok(!pickWord(five, { MO: 1 }).includes(0));
+  for (let i = 0; i < 40; i++) assert.notDeepEqual(pickWord(['HU', 'RE', 'SCHNA', 'KLO', 'STRA']), [0, 1]);
+  assert.equal(pickWord(five).map(i => five[i]).join('').length <= 4, true);
+});
+test('every syllable is recorded', () => {
+  assert.deepEqual(STEPS.flatMap(s => s.list).filter(s => !existsSync(new URL(`../snd/s/${s.toLowerCase()}.mp3`, import.meta.url))), []);
+});

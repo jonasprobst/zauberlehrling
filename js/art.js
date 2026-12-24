@@ -23,5 +23,6 @@ export const dye = (n, c) => colour(n, c, (p, j, q) => { const k = Math.min(p[j]
 export const tinted = (n, c) => ready[n + c] || (tint(n, c).catch(() => {}), null);
 
 /** Paint a picture that is still being made into a canvas. */
-export function fill(canvas, making) { making.then(i => { canvas.width = i.width; canvas.height = i.height; canvas.getContext('2d').drawImage(i, 0, 0); }).catch(() => {}); return canvas; }
+/** `px` draws it that small already: browsers scale big canvases down roughly. */
+export function fill(canvas, making, px = 1e4) { making.then(i => { canvas.width = Math.min(px, i.width) | 0; canvas.height = canvas.width * i.height / i.width; const g = canvas.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, canvas.width, canvas.height); }).catch(() => {}); return canvas; }
 export const canvas = making => fill(document.createElement('canvas'), making);

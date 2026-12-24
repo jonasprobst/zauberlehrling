@@ -34,3 +34,7 @@ test('every picture is there', () => {
   for (let i = 0; i < 60; i++) plan().forEach(r => { if (r.kind !== 'boss') need.push(...pics(r)); if (r.egg) need.push('egg-' + r.egg, `egg-${r.egg}-tap`); });
   assert.deepEqual([...new Set(need)].filter(n => !existsSync(new URL(`../img/${n}.webp`, import.meta.url))), []);
 });
+test('every line is recorded', () => {
+  const need = [...MONSTERS.flatMap(m => [m.id + '-hi', m.id + '-bye']), ...BOSSES.flatMap(b => [b.id, ...['wake', 0, 1, 2, 3, 4, 'bye'].map(k => `${b.id}-${k}`)]), 'hoer-mal', 'lies', 'alle', 'buch', 'lernen', ...[...'aeiou'].map(v => 'laut-' + v)];
+  assert.deepEqual(need.filter(n => !existsSync(new URL(`../snd/v/${n}.mp3`, import.meta.url))), []);
+});

@@ -1,4 +1,4 @@
-# Dungeon der Runen – Concept (3.0, look updated in 3.1)
+# Dungeon der Runen – Concept (3.0, look updated in 3.1, voices and boss spell in 3.2)
 
 *Locked. Changes from here on are decided together.*
 
@@ -13,7 +13,7 @@ Children who know most letters and are starting to read syllables, especially th
 ## Principles
 
 1. **Reading is the weapon.** It is never a quiz you pass to get to the fun part.
-2. **Few syllables, many times.** Five per dungeon, then all of them against the boss.
+2. **Few syllables, many times.** Five per dungeon, then all of them again against the boss.
 3. **Only the voice casts.** Tapping can walk and open doors, but never fight.
 4. **You always get through.** No hearts, no game over.
 5. **Everything leads to the boss.** What doesn't make that fight better stays out.
@@ -38,15 +38,16 @@ This is the heart of the game. The five runes fly into the sleeping skull lock o
 > **KE · LI · RA · MO · TU**
 
 1. **Charge:** read the runes one by one. Each one hurts the boss, who gets weaker, complains, and strikes back twice. The runes shield you, so nothing can happen to you.
-2. **Cast:** say the whole spell in one go, **KELIRAMOTU!** The screen goes dark, all five colours shoot out, and the boss falls.
+2. **Cast:** two of the runes light up; say them in one go, **KELI!** (Adults can make it longer, up to all five: KELIRAMOTU.) The game picks runes that went well, and never a pair that is a real word. There is time: pausing between the syllables is fine. The screen goes dark, all five colours shoot out, and the boss falls.
 
 ### 4. Reward: the book of magic
 The boss leaves in a silly way: the king runs off in his underpants, the stone god goes back to sleep with his teddy, the dragon's egg hatches. Then the book drops in, opens, and the spell is written into it, on its own page with the defeated boss. The book fills up dungeon by dungeon. Open a page and read the spell aloud, and you see its magic again.
 
 ## When it goes wrong
 
-- A mispronounced syllable doesn't count: the spell fizzles, the monster laughs, and you try again.
-- After three misses it passes anyway.
+- A mispronounced syllable doesn't count: the spell fizzles, the monster laughs, and you try again. Nobody comments on it.
+- The second time a voice helps: "Fast! Hör mal: MA."
+- The third time it passes anyway.
 - Silence never passes. There is no other penalty.
 - Stuck? Tap the syllable to hear it. It still has to be read aloud, and the game remembers it as difficult.
 
@@ -75,6 +76,7 @@ No syllable from the last dungeon comes straight back. When a step is going well
 - The original cast returns, redrawn: Knochiger, Schleimritter, Geisterhund, Sumpfkröte and the rest.
 - Beaten monsters go out with a joke: the skeleton falls apart and looks for its head.
 - Short cutscenes, always skippable: the gate, the boss entrance, the spell book.
+- **Nothing has to be read except the syllables.** Everything else is spoken: a warm narrator reads syllables and hints, and every monster and boss has its own silly voice. All recorded, so it sounds the same on every device.
 - Text in Andika, large and calm. Effects never cover what is being read.
 
 ## From 2.0
@@ -89,4 +91,4 @@ Symbols between syllables, power-ups, hearts, real words made from syllables. Th
 
 ## Honest limits
 
-The game hears whether someone speaks and which vowel it is. It cannot check consonants: RA read as LA still passes. For the whole spell it can only hear that someone spoke long enough. Reading with an adult nearby is still better than playing alone.
+The game hears whether someone speaks and which vowel it is. It cannot check consonants: RA read as LA still passes. For the spell at the end it can only hear that someone spoke long enough. Reading with an adult nearby is still better than playing alone.
