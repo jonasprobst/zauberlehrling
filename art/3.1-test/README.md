@@ -12,6 +12,7 @@ Style "B" (bold inked comic), generated with fal (`google/nano-banana-3/edit`) f
 - `bolt`, `boom`: the player's spell and its impact in black, white and grey. The game maps grey to the rune colour, black and white stay. `bolt` flies up, its head is at 50 %/22.8 %.
 - `hand`, `hero-*`: wand hand and the young wizard. Hat, robe and sleeve are magenta and get the player's colour (see `dye` in the test page).
 - Entering: `gate` (opening x 298-565, y 396-781, next room at depth 0.463), `door-l`/`door-r` (at 294/392), `dark` (first room with eyes, before the torches light up); `gate-side` is the gate without the moon, for the mirrored landscape sides. Sounds `cast`, `hit`, `gate`, `torches`.
+- Boss door: `tor` (double size; opening x 336-528, y 377-701 in room units, next room at depth 0.35), `iron-l`/`iron-r` (box x 332-532, y 372-704), `lock`/`lock-wake` (skull lock asleep and awake, same position; socket centres in % are `SOCK` in the test page), `rune` (grey, takes the rune colour, the syllable is written on top). Sounds `socket`, `wake`, `spin`, `lid`, `iron`, `laugh`.
 - Winning: `king-run`, `book-shut`, `book`, `hero-win`. Sounds `run`, `book`, `win`.
 - `test-page.html`: source of the test page that plays all of this.
 - The archway was generated as flat magenta and cut out afterwards.
