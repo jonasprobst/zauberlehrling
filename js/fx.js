@@ -1,11 +1,15 @@
 // Everything that glows, flies and bursts, drawn on a canvas above the scene.
+import { tinted, calm } from './art.js';
+export const RUNES = ['#ff9a1e', '#2f9dff', '#e6b800', '#b45cff', '#ff4f9a'];
 const glows = {};
 function glow(col) {
   if (!glows[col]) { const c = glows[col] = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#ffffff'); q.addColorStop(.22, col); q.addColorStop(.5, col + '55'); q.addColorStop(1, col + '00'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); }
   return glows[col];
 }
-const DARK = '#22131f';
+const DARK = '#140d1c';
 const shapes = {
+  bit(g, s) { g.lineWidth = Math.max(2, s * .3); g.strokeStyle = DARK; g.lineJoin = 'round'; g.beginPath(); g.rect(-s * .5, -s * .38, s, s * .76); g.fill(); g.stroke(); },
+  drop(g, s) { g.lineWidth = Math.max(2, s * .3); g.strokeStyle = DARK; g.beginPath(); g.arc(0, 0, s * .5, 0, 7); g.fill(); g.stroke(); },
   star(g, s) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = i % 2 ? s * .45 : s; g.lineTo(Math.sin(a) * r, -Math.cos(a) * r); } g.fill(); },
   paper(g, s) { g.fillRect(-s, -s * .5, s * 2, s); },
   rock(g, s) { g.lineWidth = s * .16; g.lineJoin = 'round'; g.strokeStyle = DARK; g.beginPath(); [[-.9, -.3], [-.3, -.9], [.6, -.75], [1, .1], [.5, .85], [-.6, .75]].forEach(q => g.lineTo(q[0] * s, q[1] * s)); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#ffffff55'; g.beginPath(); g.moveTo(-.7 * s, -.3 * s); g.lineTo(-.25 * s, -.75 * s); g.lineTo(.45 * s, -.6 * s); g.lineTo(-.1 * s, -.2 * s); g.fill(); },
@@ -30,34 +34,43 @@ export class Fx {
   /** Run draw(t 0..1) on every frame for ms. */
   act(ms, draw) { return new Promise(done => { this.acts.push({ t0: performance.now(), ms, draw, done }); }); }
 
-  /** Fly from a to b along an arc; resolves on impact. */
-  shoot(a, b, power = 1, cols = this.cols, ms = 300) {
-    const bend = rand(-.2, .2) * innerWidth;
-    return this.act(ms, t => { const e = t * t * (1.6 - .6 * t), x = a.x + (b.x - a.x) * e + Math.sin(e * Math.PI) * bend * .5, y = a.y + (b.y - a.y) * e - Math.sin(e * Math.PI) * innerHeight * .08;
-      for (let i = 0; i < 5; i++) this.add({ x: x + rand(-9, 9), y: y + rand(-9, 9), vx: rand(-70, 70), vy: rand(-70, 70), size: rand(4, 12) * power, life: rand(.2, .55), col: any(cols), shape: i % 2 ? 'star' : 'dot' });
-      this.blob(x, y, 58 * power, cols); if (t === 1) this.burst(b.x, b.y, 40, 520 * power, cols); });
+  /** Inked splinters in the creature's colours. */
+  bits(x, y, cols, n = 14, power = 1) { if (calm()) n = Math.ceil(n / 4); for (let i = 0; i < n; i++) { const a = rand(0, 6.28), v = rand(160, 560) * power; this.add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 220 * power, size: rand(7, 19), life: rand(.55, 1), col: any(cols), shape: i % 2 ? 'bit' : 'drop', g: 1100, drag: .9, vr: rand(-9, 9), solid: true }); } }
+  /** The splash where a bolt lands. */
+  boom(x, y, size, col, ms = 400) {
+    const a = rand(0, 1.6), z = [[0, .15], [.28, 1.12], [.6, 1], [1, 1.18]];
+    return this.act(ms, t => { const e = tinted('boom', col), g = this.g; if (!e) return; const i = t < .28 ? 0 : t < .6 ? 1 : 2, k = (t - z[i][0]) / (z[i + 1][0] - z[i][0]), s = size * (z[i][1] + (z[i + 1][1] - z[i][1]) * k); g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = t > .6 ? (1 - t) / .4 : 1; g.translate(x, y); g.rotate(a + t * .35); g.drawImage(e, -s / 2, -s / 2, s, s); g.restore(); });
+  }
+  /** One comic bolt, its tip at x,y, pointing along dx,dy. */
+  bolt(x, y, dx, dy, w, col) { const e = tinted('bolt', col), g = this.g; if (!e) return this.blob(x, y, w * .5, [col, '#fff6d8']); g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.translate(x, y); g.rotate(Math.atan2(dy, dx) + Math.PI / 2); g.drawImage(e, -w / 2, -w * 1.98 * .228, w, w * 1.98); g.restore(); }
+
+  /** Fly from a to b; via = sideways swing. Resolves on impact. */
+  shoot(a, b, power = 1, col = this.cols[0], ms = 300, { via = 0, end = .62, w = Math.min(innerWidth, innerHeight) * .24 } = {}) {
+    const X = b.x - a.x, Y = b.y - a.y, L = Math.hypot(X, Y) || 1, at = t => { const o = Math.sin(t * Math.PI) * via; return [a.x + X * t - Y / L * o, a.y + Y * t + X / L * o]; };
+    let left = 0;
+    return this.act(ms, t => { const e = t * t * .7 + t * .3, [x, y] = at(e), [u, v] = at(Math.min(1, e + .02)), [p, q] = at(Math.max(0, e - .02)), z = e < .25 ? .45 + e * 2.2 : 1 - (e - .25) / .75 * (1 - end);
+      this.bolt(x, y, u - p, v - q, w * z * power, col); if (e > left) { left += .2; this.bits(x, y, [col, '#ffffff'], 3, .35); } });
   }
 
   /** The boss strikes back: things fly at the player and break on the rune shield. */
   async hurl(kind, from, onHit) {
-    this.guard.on = 1; const n = kind === 'fire' ? 1 : 4;
+    this.guard.on = 1; const n = 4;
     const goal = i => ({ x: innerWidth * (.5 + (i - (n - 1) / 2) * .2), y: innerHeight * (.66 + (i % 2) * .08) });
-    const land = q => { this.guard.hit = 1; onHit?.(); if (kind === 'fire') this.smoke(q.x, q.y, 20, innerWidth * .25); else this.debris(q.x, q.y, 9, kind, '#a9b0c6'); this.burst(q.x, q.y, 16, 480, this.guard.cols); };
-    if (kind === 'fire') { const b = goal(0); await this.act(1500, t => { const reach = Math.min(1, t * 3); for (let i = 0; i < 9 && t < .85; i++) { const s = rand(0, 1) * reach; this.add({ x: from.x + (b.x - from.x) * s + rand(-1, 1) * (20 + s * innerWidth * .26), y: from.y + (b.y - from.y) * s, vx: rand(-60, 60), vy: rand(80, 330), size: rand(12, 26) + s * 44, life: rand(.2, .45), col: any(['#ff5a1e', '#ffb02e', '#fff09a', '#ff8a1e']), shape: 'dot' }); } if (reach === 1 && t < .85) this.guard.hit = Math.max(this.guard.hit, .7); }); land(b); }
+    const land = q => { this.guard.hit = 1; onHit?.(); this.debris(q.x, q.y, 9, kind, '#a9b0c6'); this.boom(q.x, q.y, Math.min(innerWidth, innerHeight) * .5, '#46b8ff', 350); };
+    if (kind === 'fire') { // a stream of comic flames
+      const W = innerWidth, S = Math.min(W, innerHeight); await Promise.all(Array.from({ length: 10 }, async (_, i) => { await new Promise(r => setTimeout(r, i * 110)); const b = { x: W * .5 + (from.x - W * .5) * .5 + Math.sin(i * 1.9) * W * .24, y: innerHeight * (.68 + (i % 3) * .05) }, c = i % 2 ? '#ffb02e' : '#ff6a1e';
+        await this.shoot(from, b, 1, c, 420, { end: 1.9, w: S * .2, via: Math.sin(i * 2.7) * 40 }); this.guard.hit = 1; this.boom(b.x, b.y, S * .42, c, 320); if (i % 4 === 1) onHit?.(); })); }
     else await Promise.all(Array.from({ length: n }, async (_, i) => { await new Promise(r => setTimeout(r, i * 170)); const b = goal(i), spin = rand(5, 9), S = Math.min(innerWidth, innerHeight) * .12;
       await this.act(620, t => { const e = t * t, g = this.g, x = from.x + (b.x - from.x) * e, y = from.y + (b.y - from.y) * e - Math.sin(t * Math.PI) * innerHeight * .16; g.save(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.translate(x, y); g.rotate(t * spin); g.fillStyle = '#8b96b4'; shapes[kind](g, S * (.25 + e * 1.1)); g.restore(); if (t === 1) land(b); }); }));
     await new Promise(r => setTimeout(r, 350)); this.guard.on = 0;
   }
 
-  /** The whole spell: five colours spiral together, then one huge beam. */
-  async mega(a, b, cols) {
-    await this.act(900, t => cols.forEach((c, i) => { const an = i * 1.257 + t * 9, r = (1 - t) * Math.min(innerWidth, 700) * .42 + 12, x = a.x + Math.cos(an) * r, y = a.y + Math.sin(an) * r * .7; this.blob(x, y, 40 + t * 20, [c, '#fff6d8']); this.add({ x, y, size: rand(5, 13), life: .5, col: c, shape: 'star' }); }));
-    let boom = 0;
-    await this.act(1300, t => { const g = this.g, grow = Math.min(1, t * 5), fade = t > .8 ? (1 - t) * 5 : 1, dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L; g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
-      cols.forEach((c, i) => { for (const [w, al] of [[34, .22], [13, .85]]) { g.strokeStyle = c; g.globalAlpha = al * fade; g.lineWidth = w; g.beginPath(); for (let k = 0; k <= 16; k++) { const s = k / 16 * grow, o = Math.sin(s * 11 - t * 30 + i * 1.257) * 38 * Math.sin(s * Math.PI) + rand(-3, 3); g.lineTo(a.x + dx * s + nx * o, a.y + dy * s + ny * o); } g.stroke(); } });
-      g.strokeStyle = '#fff'; g.globalAlpha = .9 * fade; g.lineWidth = 20 + Math.sin(t * 60) * 7; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(a.x + dx * grow, a.y + dy * grow); g.stroke(); g.restore();
-      if (grow === 1 && t - boom > .09) { boom = t; this.burst(b.x + rand(-50, 50), b.y + rand(-50, 50), 22, 700, [any(cols), any(cols), '#fff6d8']); } });
-    this.burst(b.x, b.y, 110, 1000, cols);
+  /** The whole spell: five colours spiral together, then all five bolts fly at once. */
+  async mega(a, b, cols = RUNES, onHit) {
+    const S = Math.min(innerWidth, innerHeight);
+    if (!calm()) await this.act(700, t => cols.forEach((c, i) => { const an = i * 1.257 + t * 8, r = (1 - t) * Math.min(innerWidth, 700) * .42 + 12, x = a.x + Math.cos(an) * r, y = a.y + Math.sin(an) * r * .7; this.blob(x, y, 40 + t * 20, [c, '#fff6d8']); this.add({ x, y, size: rand(5, 13), life: .4, col: c, shape: 'star' }); }));
+    await Promise.all(cols.map(async (c, i) => { await new Promise(r => setTimeout(r, i * 110)); onHit?.(i, false); await this.shoot(a, b, 1.25, c, 520, { via: (i - 2) * Math.min(innerWidth, 700) * .13, end: .8 }); if (i < 4) this.boom(b.x + (i - 1.5) * S * .12, b.y, S * .4, c, 300); }));
+    onHit?.(4, true); this.boom(b.x, b.y, S * 1.5, '#ffc62e', 800); this.bits(b.x, b.y, [...cols, '#ffffff'], 36, 1.6);
   }
 
   blob(x, y, r, cols = this.cols) { cols.slice(0, 3).forEach((c, i) => { const q = r * (1.5 - i * .4); this.g.drawImage(glow(c), x - q, y - q, q * 2, q * 2); }); }
