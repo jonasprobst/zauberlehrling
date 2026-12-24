@@ -7,6 +7,11 @@ Style "B" (bold inked comic), generated with fal (`google/nano-banana-3/edit`) f
 - `hall`: throne hall.
 - `<area>-a`, `<area>-b`: two empty rooms per area, drawn over the 3.0 geometry (`gruft-a` is the fork). Monsters only appear in empty rooms. `room-stein-wide` is a landscape extension of `stein-a`.
 - `egg-<name>` and `egg-<name>-tap`: one small surprise and its reaction, as a patch over an `-a` room. Top left corner in 864x1152 room pixels: portrait 566/390, switch 580/265, toilet 195/565 (stein); bat 345/383, mouse 605/735 (gruft); shrooms 550/785 (moos); tentacle 175/695 (lila); eyes 160/545 (glut). `egg-switch-tap` is the whole dark room.
-- `<name>.mp3`: sound of each surprise (fal, `elevenlabs/sound-effects/v3`, trimmed and levelled).
+- `<name>.mp3`: sound of each surprise, `squeak` and `giggle` taking turns for the mouse (fal, `elevenlabs/sound-effects/v3`, trimmed and levelled).
 - Rules: at most one surprise per room, two or three per run, none from the previous run, the toilet in about 1 of 20 runs. Only the patch changes on a tap, the room stays still.
+- `bolt`, `boom`: the player's spell and its impact in black, white and grey. The game maps grey to the rune colour, black and white stay. `bolt` flies up, its head is at 50 %/22.8 %.
+- `hand`, `hero-*`: wand hand and the young wizard. Hat, robe and sleeve are magenta and get the player's colour (see `dye` in the test page).
+- Entering: `gate` (opening x 298-565, y 396-781, next room at depth 0.463), `door-l`/`door-r` (at 294/392), `dark` (first room with eyes, before the torches light up); `gate-side` is the gate without the moon, for the mirrored landscape sides. Sounds `cast`, `hit`, `gate`, `torches`.
+- Winning: `king-run`, `book-shut`, `book`, `hero-win`. Sounds `run`, `book`, `win`.
+- `test-page.html`: source of the test page that plays all of this.
 - The archway was generated as flat magenta and cut out afterwards.
