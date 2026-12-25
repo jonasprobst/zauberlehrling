@@ -1,4 +1,4 @@
-# Zauberlehrling – Concept (3.0, look updated in 3.1, voices and boss spell in 3.2)
+# Zauberlehrling – Concept (3.0, look updated in 3.1, voices in 3.2, boss spell and background sounds in 3.3)
 
 *Locked. Changes from here on are decided together.*
 
@@ -38,7 +38,7 @@ This is the heart of the game. The five runes fly into the sleeping skull lock o
 > **KE · LI · RA · MO · TU**
 
 1. **Charge:** read the runes one by one. Each one hurts the boss, who gets weaker, complains, and strikes back twice. The runes shield you, so nothing can happen to you.
-2. **Cast:** two of the runes light up; say them in one go, **KELI!** (Adults can make it longer, up to all five: KELIRAMOTU.) The game picks runes that went well, and never a pair that is a real word. There is time: pausing between the syllables is fine. The screen goes dark, all five colours shoot out, and the boss falls.
+2. **Cast:** now the whole spell, two runes at a time: **KELI!** – **RAMO!** – **TU!** (Adults can choose three, four or all five at once.) Neighbouring runes never make a real word. There is time: pausing between the syllables is fine. Each part hits the boss; after the last one the screen goes dark, all five colours shoot out, and the boss falls.
 
 ### 4. Reward: the book of magic
 The boss leaves in a silly way: the king runs off in his underpants, the stone god goes back to sleep with his teddy, the dragon's egg hatches. Then the book drops in, opens, and the spell is written into it, on its own page with the defeated boss. The book fills up dungeon by dungeon. Open a page and read the spell aloud, and you see its magic again.
@@ -76,7 +76,7 @@ No syllable from the last dungeon comes straight back. When a step is going well
 - The original cast returns, redrawn: Knochiger, Schleimritter, Geisterhund, Sumpfkröte and the rest.
 - Beaten monsters go out with a joke: the skeleton falls apart and looks for its head.
 - Short cutscenes, always skippable: the gate, the boss entrance, the spell book.
-- **Nothing has to be read except the syllables.** Everything else is spoken: a warm narrator reads syllables and hints, and every monster and boss has its own silly voice. All recorded, so it sounds the same on every device.
+- **Nothing has to be read except the syllables.** Everything else is spoken: a warm narrator reads syllables and hints, and every boss has its own silly voice and says its own name. The small monsters don't talk, they only make noises. Behind it all is a very quiet background of wind, drips and torches; no music, because the wand could take long notes for a voice. All recorded, so it sounds the same on every device.
 - Text in Andika, large and calm. Effects never cover what is being read.
 
 ## From 2.0

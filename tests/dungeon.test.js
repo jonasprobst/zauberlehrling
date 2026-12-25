@@ -35,6 +35,7 @@ test('every picture is there', () => {
   assert.deepEqual([...new Set(need)].filter(n => !existsSync(new URL(`../img/${n}.webp`, import.meta.url))), []);
 });
 test('every line is recorded', () => {
-  const need = [...MONSTERS.flatMap(m => [m.id + '-hi', m.id + '-bye']), ...BOSSES.flatMap(b => [b.id, ...['wake', 0, 1, 2, 3, 4, 'bye'].map(k => `${b.id}-${k}`)]), 'hoer-mal', 'lies', 'alle', 'buch', 'lernen', ...[...'aeiou'].map(v => 'laut-' + v)];
+  const need = [...BOSSES.flatMap(b => [b.id, ...['wake', 0, 1, 2, 3, 4, 'bye'].map(k => `${b.id}-${k}`)]), 'hoer-mal', 'lies', 'alle', 'buch', 'lernen', ...[...'aeiou'].map(v => 'laut-' + v)];
+  assert.deepEqual([...MONSTERS.map(m => 'm-' + m.id), 'air-night', 'air-dungeon'].filter(n => !existsSync(new URL(`../snd/${n}.mp3`, import.meta.url))), []);
   assert.deepEqual(need.filter(n => !existsSync(new URL(`../snd/v/${n}.mp3`, import.meta.url))), []);
 });

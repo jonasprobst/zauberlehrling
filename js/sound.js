@@ -2,17 +2,36 @@
 import { db } from './store.js';
 let ctx, out, noiseBuf;
 const FILES = 'balloon bark bat book cast clatter crumble eyes fire gate giggle hatch hit iron laugh-drache laugh-koenig laugh-steingott lid pop portrait run shield shrooms sink snore socket spin splat squeak step switch tentacle toilet torches wake win'.split(' '), bufs = {};
+const VOICES = 'slime knochiger bat guard wurm toad ritter pilz sandwurm hund'.split(' ').map(m => 'm-' + m); // the noises of the small monsters
 export function audio() {
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     out = ctx.createGain(); out.gain.value = 0.5; out.connect(ctx.destination);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    for (const f of FILES) fetch(`snd/${f}.mp3`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => { ctx.decodeAudioData(b, ok, no); })).then(b => { bufs[f] = b; }).catch(() => {});
+    for (const f of FILES.concat(VOICES)) fetch(`snd/${f}.mp3`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => { ctx.decodeAudioData(b, ok, no); })).then(b => { bufs[f] = b; }).catch(() => {});
   }
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
   return ctx;
 }
+// ── the quiet air of a place: a loop far behind everything else ──
+let place = '', airNow = null;
+/** 'night' outside, 'dungeon' inside; without a name it only checks whether it should be on at all. */
+export function air(name = place) {
+  place = name; const want = db.sound && db.air && !document.hidden && ctx ? place : '';
+  if ((airNow?.name || '') === want) return;
+  if (airNow) { const { g, s } = airNow, t = ctx.currentTime; airNow = null; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .5); s?.stop(t + 3); }
+  if (!want) return;
+  const me = airNow = { name: want, g: ctx.createGain(), s: null }; me.g.gain.value = 0; me.g.connect(ctx.destination);
+  clip('air-' + want).then(b => {
+    if (!b) { if (airNow === me) airNow = null; return; } if (airNow !== me) return;
+    // half a second of the loop is repeated at both ends of the file, so it closes without a gap
+    const s = me.s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = .25; s.loopEnd = 28.25; s.connect(me.g); s.start(0, .25); me.g.gain.setTargetAtTime(AIR, ctx.currentTime, 1.2);
+  });
+}
+const AIR = .28;
+document.addEventListener('visibilitychange', () => air());
+addEventListener('pointerup', () => { audio(); air(); }); // browsers allow sound only after a touch
 /** Play a recording; `len` fades it out early, so the ear of the game is free again. */
 export function sound(name, { rate = 1, vol = .8, at = 0, len } = {}) {
   if (!db.sound) return; audio(); const b = bufs[name]; if (!b) return;
