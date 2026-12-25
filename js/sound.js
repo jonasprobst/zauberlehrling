@@ -20,6 +20,14 @@ export function sound(name, { rate = 1, vol = .8, at = 0, len } = {}) {
   if (len) { g.gain.setValueAtTime(vol, t + len * .6); g.gain.linearRampToValueAtTime(.0001, t + len); }
   s.connect(g).connect(ctx.destination); s.start(t); if (len) s.stop(t + len + .02);
 }
+// The recorded voices, fetched when needed: snd/s/<syllable>.mp3 and snd/v/<line>.mp3.
+const clips = new Map();
+export function clip(name) {
+  if (!clips.has(name)) clips.set(name, fetch(`snd/${name}.mp3`).then(r => { if (!r.ok) throw new Error(name); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { audio().decodeAudioData(b, ok, no); })).catch(() => { clips.delete(name); return null; }));
+  return clips.get(name);
+}
+/** Play a voice; returns its source, so that it can be stopped. */
+export function playClip(buf) { const s = audio().createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(); return s; }
 function tone(f, at = 0, len = 0.2, { type = 'sine', vol = 0.25, to } = {}) {
   if (!db.sound) return;
   audio(); const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
