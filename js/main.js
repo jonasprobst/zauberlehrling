@@ -16,7 +16,7 @@ const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
 const rnd = a => a[Math.random() * a.length | 0];
 const scene = new Scene($('#bg')), actor = new Actor($('#actor'), scene), fx = new Fx($('#fx'));
-const GAME = 'Dungeon der Runen';
+const GAME = 'Zauberlehrling';
 let me = null, job = null; // current child; AbortController of whatever is going on
 const GATE = () => [{ kind: 'gate', pic: 'gate' }, { kind: 'walk', pic: 'stein-a', dark: true }];
 const outside = robe => { scene.robe = robe; scene.start(GATE()); actor.enter(); };
@@ -68,7 +68,7 @@ applyFont();
 // ── start ──
 function home() {
   begin(); outside(null);
-  show(`<button class="round corner l hold" id="grown" aria-label="Für Eltern, gedrückt halten">${icon('gear')}</button><div class="page gatepage"><h1>${GAME}<small>Ein Abenteuer für mutige Zauberer</small></h1>
+  show(`<button class="round corner l hold" id="grown" aria-label="Für Eltern, gedrückt halten">${icon('gear')}</button><div class="page gatepage"><h1>${GAME}</h1>
     <div class="row kids">${db.profiles.map(p => `<button class="kidcard ${p.name.length > 7 ? 'long' : ''}" data-do="play" data-v="${p.id}"><div>${hero(p.color)}</div><span>${esc(p.name)}</span></button>`).join('')}
     <button class="kidcard plus" data-do="add" aria-label="Neu"><div>${icon('plus')}</div><span>Neu</span></button></div></div>`,
   { add: create, play: id => enter(db.profiles.find(p => p.id === id)) });

@@ -1,4 +1,4 @@
-# Dungeon der Runen – Concept (3.0, look updated in 3.1, voices and boss spell in 3.2)
+# Zauberlehrling – Concept (3.0, look updated in 3.1, voices and boss spell in 3.2)
 
 *Locked. Changes from here on are decided together.*
 

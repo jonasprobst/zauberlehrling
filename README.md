@@ -1,4 +1,4 @@
-# Dungeon der Runen 🐉
+# Zauberlehrling 🐉
 
 Ein Abenteuer für mutige Zauberer, die lesen lernen: Lies Silben laut, besiege Monster und sprich den grossen Zauberspruch gegen den Boss.
 
