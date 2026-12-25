@@ -1,4 +1,4 @@
-# Zauberlehrling – Concept (3.0, look updated in 3.1, voices in 3.2, boss spell and background sounds in 3.3)
+# Zauberlehrling – Concept (3.1)
 
 *Locked. Changes from here on are decided together.*
 
