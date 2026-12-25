@@ -76,6 +76,7 @@ export const sfx = {
   drums: () => [0, 0.5, 1, 1.25, 1.5, 2].forEach((t, i) => { tone(92, t, 0.3, { to: 38, vol: i === 5 ? 1 : 0.6 }); }),
   shield: () => sound('shield'),
   beam: () => { tone(110, 0, 1.3, { type: 'sawtooth', to: 880, vol: 0.2 }); tone(220, 0, 1.3, { type: 'triangle', to: 1760, vol: 0.25 }); noise(0, 1.3, 400, 7000, 0.4); },
+  charge: p => { const f = 130 * (1 + p); tone(f, 0, 1, { type: 'triangle', to: f * 2.2, vol: .22 }); noise(0, 1, 300 + p * 400, 2600 + p * 2600, .16); },
   page: () => sound('book'),
   grunt: (v = 1, up) => [0, .12, .24].forEach((t, i) => tone(170 * v * (up ? 1 + i * .25 : 1 - i * .14), t, 0.13, { type: 'square', vol: 0.07, to: 170 * v * (up ? 1.6 : .6) })),
   // ways to lose

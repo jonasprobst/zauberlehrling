@@ -19,7 +19,7 @@ const rand = (a, b) => a + Math.random() * (b - a), any = a => a[Math.random() *
 const PARTY = ['#ff5d6c', '#ffb02e', '#ffe75a', '#58d878', '#46b8ff', '#b27bff'];
 
 export class Fx {
-  constructor(c) { this.c = c; this.g = c.getContext('2d'); this.ps = []; this.rings = []; this.acts = []; this.orb = { x: 0, y: 0, p: 0, show: 0 }; this.guard = { on: 0, show: 0, cols: PARTY, hit: 0 }; this.color('#ffd23a'); this.resize(); }
+  constructor(c) { this.c = c; this.g = c.getContext('2d'); this.ps = []; this.rings = []; this.acts = []; this.orb = { x: 0, y: 0, p: 0, show: 0 }; this.guard = { on: 0, show: 0, cols: PARTY, hit: 0 }; this.ring = { stones: [], a: 0, v: 0, puff: 1, x: 0, y: 0, rx: 100, ry: 100, w: 70, fast: false }; this.color('#ffd23a'); this.resize(); }
   resize() { this.d = Math.min(1.5, devicePixelRatio || 1); this.c.width = innerWidth * this.d; this.c.height = innerHeight * this.d; }
   color(c) { this.cols = [c, '#fff6d8', c]; }
   add(p) { if (this.ps.length < 460) this.ps.push({ vx: 0, vy: 0, g: 0, drag: 1.5, rot: rand(0, 6), vr: rand(-5, 5), age: 0, ...p }); }
@@ -65,7 +65,33 @@ export class Fx {
     await new Promise(r => setTimeout(r, 350)); this.guard.on = 0;
   }
 
-  /** The whole spell: five colours spiral together, then all five bolts fly at once. */
+  /** A rune stone with its syllable. */
+  stone(x, y, w, col, txt) {
+    if (w < 2) return; const g = this.g, i = tinted('rune', col); this.blob(x, y, w * .7, [col, '#fff6d8']); g.save(); g.globalCompositeOperation = 'source-over'; if (i) g.drawImage(i, x - w / 2, y - w / 2, w, w);
+    g.font = `700 ${(txt.length > 4 ? .19 : txt.length > 3 ? .21 : txt.length > 2 ? .29 : .37) * w}px ${getComputedStyle(document.body).fontFamily}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#22123a'; g.fillText(txt, x, y); g.restore();
+  }
+  /** A stone { i, col, txt, from } flies up and joins the circle around the boss. */
+  join(s) { this.ring.fast = false; this.ring.puff = 1; if (!this.ring.stones.length) this.ring.v = 0; this.ring.stones.push({ ...s, t: 0 }); }
+  seat(s) { const r = this.ring, a = r.a + s.i * 1.2566 - 2.2; return { x: r.x + Math.cos(a) * r.rx * r.puff, y: r.y + Math.sin(a) * r.ry * r.puff }; }
+  drawRing(dt) {
+    const r = this.ring, n = r.stones.length; if (!n) return; const g = this.g, slow = calm();
+    r.v += ((r.fast && !slow ? 13 : slow ? .3 : .45 + n * .28) - r.v) * Math.min(1, dt * (r.fast ? 1.6 : 2.5)); r.a += r.v * dt;
+    // the magic circle itself: a tail of light behind every stone
+    g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+    for (const s of r.stones) { if (s.t < 1) continue; const a = r.a + s.i * 1.2566 - 2.2, len = Math.min(1.15, .35 + r.v * .12); for (let k = 0; k < 6; k++) { g.strokeStyle = s.col; g.globalAlpha = .55 * (1 - k / 6); g.lineWidth = r.w * .3 * (1 - k / 7); g.beginPath(); g.ellipse(r.x, r.y, r.rx * r.puff, r.ry * r.puff, 0, a - len * (k + 1) / 6, a - len * k / 6); g.stroke(); } }
+    g.globalAlpha = 1;
+    for (const s of r.stones) { s.t = Math.min(1, s.t + dt / .65); const q = this.seat(s), e = s.t * s.t * (3 - 2 * s.t), x = s.from.x + (q.x - s.from.x) * e, y = s.from.y + (q.y - s.from.y) * e - Math.sin(e * Math.PI) * 50; this.stone(x, y, r.w * (.8 + .35 * Math.sin(e * Math.PI) + .2 * e), s.col, s.txt);
+      if (!slow && (s.t < 1 || Math.random() < .12 + r.v * .04)) this.add({ x, y, vx: rand(-60, 60), vy: rand(-60, 60), size: rand(4, 10), life: .45, col: s.col, shape: 'star' }); }
+  }
+  /** The circle spins up, swells, and one stone after the other crashes into `b`. */
+  async release(b, onHit) {
+    const r = this.ring, S = Math.min(innerWidth, innerHeight), all = [...r.stones].sort((p, q) => p.i - q.i); r.fast = true;
+    await this.act(calm() ? 500 : 1500, t => { r.puff = t < .8 ? 1 - .12 * Math.sin(t / .8 * Math.PI / 2) : .88 + (t - .8) * 1.4; });
+    await Promise.all(all.map(async (s, k) => { await new Promise(f => setTimeout(f, k * 170)); if (!r.stones.includes(s)) return; const a = this.seat(s); r.stones = r.stones.filter(q => q !== s); await this.shoot(a, b, 1.3, s.col, 260, { via: S * .12, end: .85 }); if (k === all.length - 1) return; onHit?.(k, false); this.boom(b.x + (k - 1.5) * S * .13, b.y + (k % 2 ? 1 : -1) * S * .08, S * .5, s.col, 320); this.bits(b.x, b.y, [s.col, '#ffffff'], 8, 1); }));
+    onHit?.(4, true); this.boom(b.x, b.y, S * 1.6, '#ffc62e', 850); this.bits(b.x, b.y, [...RUNES, '#ffffff'], 40, 1.7); this.rings.push({ x: b.x, y: b.y, age: 0, col: '#fff6d8', r: S * .8 }); await new Promise(f => setTimeout(f, 500));
+  }
+
+  /** The whole spell in the book: five colours spiral together, then all five bolts fly at once. */
   async mega(a, b, cols = RUNES, onHit) {
     const S = Math.min(innerWidth, innerHeight);
     if (!calm()) await this.act(700, t => cols.forEach((c, i) => { const an = i * 1.257 + t * 8, r = (1 - t) * Math.min(innerWidth, 700) * .42 + 12, x = a.x + Math.cos(an) * r, y = a.y + Math.sin(an) * r * .7; this.blob(x, y, 40 + t * 20, [c, '#fff6d8']); this.add({ x, y, size: rand(5, 13), life: .4, col: c, shape: 'star' }); }));
@@ -84,6 +110,7 @@ export class Fx {
     const o = this.orb; o.show += ((o.on ? 1 : 0) - o.show) * Math.min(1, dt * 9); o.p += ((o.goal || 0) - o.p) * Math.min(1, dt * 14);
     if (o.show > .02) { const r = (12 + o.p * 42 + (o.loud || 0) * 12 + Math.sin(now / 130) * 2.5) * o.show; this.blob(o.x, o.y, r);
       if (o.p > .03) for (let i = 0; i < 2; i++) { const a = rand(0, 6.28), q = r + rand(30, 70); this.add({ x: o.x + Math.cos(a) * q, y: o.y + Math.sin(a) * q, vx: -Math.cos(a) * q * 2.6, vy: -Math.sin(a) * q * 2.6, size: rand(3, 8), life: .36, col: any(this.cols), shape: 'star', drag: 0 }); } }
+    this.drawRing(dt);
     const over = []; this.acts = this.acts.filter(a => { const t = Math.min(1, Math.max(0, (now - a.t0) / a.ms)); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1; a.draw(t); if (t === 1) over.push(a.done); return t < 1; }); over.forEach(f => f());
     g.globalCompositeOperation = 'lighter';
     this.rings = this.rings.filter(r => { r.age += dt * 2.2; if (r.age >= 1) return false; g.strokeStyle = r.col; g.globalAlpha = 1 - r.age; g.lineWidth = 16 * (1 - r.age); g.beginPath(); g.arc(r.x, r.y, r.r * (1 - (1 - r.age) ** 3), 0, 7); g.stroke(); return true; });

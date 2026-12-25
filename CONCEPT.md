@@ -38,7 +38,7 @@ This is the heart of the game. The five runes fly into the sleeping skull lock o
 > **KE · LI · RA · MO · TU**
 
 1. **Charge:** read the runes one by one. Each one hurts the boss, who gets weaker, complains, and strikes back twice. The runes shield you, so nothing can happen to you.
-2. **Cast:** now the whole spell, two runes at a time: **KELI!** – **RAMO!** – **TU!** (Adults can choose three, four or all five at once.) Neighbouring runes never make a real word. There is time: pausing between the syllables is fine. Each part hits the boss; after the last one the screen goes dark, all five colours shoot out, and the boss falls.
+2. **Cast:** now the whole spell, two runes at a time: **KELI!** – **RAMO!** – **TU!** (Adults can choose three, four or all five at once.) Neighbouring runes never make a real word. There is time: pausing between the syllables is fine. The runes you said rise from the tablet and circle the boss, faster with every part. When all five are up they spin wildly, crash into the boss one after the other, and it falls.
 
 ### 4. Reward: the book of magic
 The boss leaves in a silly way: the king runs off in his underpants, the stone god goes back to sleep with his teddy, the dragon's egg hatches. Then the book drops in, opens, and the spell is written into it, on its own page with the defeated boss. The book fills up dungeon by dungeon. Open a page and read the spell aloud, and you see its magic again.

@@ -30,7 +30,7 @@ RUNES.concat('#6d6478').forEach((c, i) => { const t = setInterval(() => { const 
 // ── helpers ──
 class Gone extends Error {}
 /** Start something new: stops everything that was still running. The night has an owl that the ear takes for a voice, so wherever it listens it is 'dungeon'. */
-function begin(where = 'night') { job?.abort(); quiet(); air(where); hideBubble(); Object.assign(fx.orb, { on: false }); fx.guard.on = 0; $('#film').hidden = true; $('#row').innerHTML = ''; play.hidden = true; dim(0); $('#fx').classList.remove('low'); job = new AbortController(); return job.signal; }
+function begin(where = 'night') { job?.abort(); quiet(); air(where); hideBubble(); Object.assign(fx.orb, { on: false }); fx.guard.on = 0; fx.ring.stones = []; $('#film').hidden = true; $('#row').innerHTML = ''; play.hidden = true; dim(0); $('#fx').classList.remove('low'); job = new AbortController(); return job.signal; }
 const wait = (ms, sig) => new Promise((ok, no) => { if (sig.aborted) return no(new Gone()); const t = setTimeout(ok, ms); sig.addEventListener('abort', () => { clearTimeout(t); no(new Gone()); }, { once: true }); });
 const still = sig => { if (sig.aborted) throw new Gone(); };
 const guard = p => p.catch(e => { if (!(e instanceof Gone)) throw e; });
@@ -179,8 +179,8 @@ async function drill(room, syl, n, trouble, sig) {
   if (['crumble', 'poof', 'sink'].includes(m.end)) fx.smoke(c.x, c.y + 40, 18, 70);
   await wait(1100, sig);
   // the rune rises from what is left and flies to its place
-  sfx.rune(); const to = spot($('#runes').children[n]), T = text(syl), dys = getComputedStyle(document.body).fontFamily;
-  await fx.act(950, t => { const g = fx.g, up = Math.min(1, t * 2.2), e = Math.max(0, (t - .55) / .45) ** 2, x = c.x + (to.x - c.x) * e, y = c.y + (to.y - c.y) * e - Math.sin(up * Math.PI / 2) * 60 * (1 - e), s = up * (1 - e * .5), w = 130 * s, i = tinted('rune', col); fx.blob(x, y, 90 * s); g.save(); g.globalCompositeOperation = 'source-over'; if (i) g.drawImage(i, x - w / 2, y - w / 2, w, w); g.font = `700 ${(T.length > 3 ? 27 : T.length > 2 ? 38 : 48) * s}px ${dys}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#22123a'; g.fillText(T, x, y); g.restore(); });
+  sfx.rune(); const to = spot($('#runes').children[n]), T = text(syl);
+  await fx.act(950, t => { const up = Math.min(1, t * 2.2), e = Math.max(0, (t - .55) / .45) ** 2, s = up * (1 - e * .5); fx.stone(c.x + (to.x - c.x) * e, c.y + (to.y - c.y) * e - Math.sin(up * Math.PI / 2) * 60 * (1 - e), 130 * s, col, T); });
   still(sig); fx.burst(to.x, to.y, 20, 260); room.done = true;
 }
 
@@ -270,17 +270,20 @@ async function bossFight(b, five, trouble, sig) {
   const parts = portions(five, me.word), rune = $('#rune');
   hideBubble(); actor.pose('attack', 900); actor.lunge(); sfx.roar(.8); sfx.drums(); quake(); dim(.55, 700); runeBar(five, 5); await wait(1000, sig); actor.pose('idle');
   for (const [k, at] of parts.entries()) {
-    const n = at.length, N = at.reduce((c, i) => c + five[i].length, 0), done = k === parts.length - 1;
+    const n = at.length, N = at.reduce((c, i) => c + five[i].length, 0), done = k === parts.length - 1, circle = () => { const m = actor.mid, t = tablet.getBoundingClientRect(), low = m.x + m.s * .4 > t.left && m.x - m.s * .4 < t.right ? t.top : innerHeight, w = Math.min(innerWidth, innerHeight) * .17; Object.assign(fx.ring, { x: m.x, y: m.y, w, rx: Math.min(m.s * .56, innerWidth - m.x - w * .55, m.x - w * .55), ry: Math.max(w, Math.min(m.s * .5, low - m.y - w * .7, m.y - spot($('#runes')).y - w)) }); };
     [...$('#runes').children].forEach((e, i) => { e.classList.toggle('now', at.includes(i)); e.classList.toggle('used', i < at[0]); });
     tablet.className = 'all' + (N > 11 ? ' wrap' : ''); tablet.style.setProperty('--n', N); rune.className = 'spell'; rune.innerHTML = spellHtml(five, at, me.style); tablet.style.fontSize = ''; const room = tablet.clientWidth * .88 / rune.offsetWidth; if (room < 1) tablet.style.fontSize = parseFloat(getComputedStyle(tablet).fontSize) * room + 'px'; fx.color('#fff09a'); desk(true); replay(tablet, 'new'); Object.assign(fx.orb, { on: true, goal: 0, p: 0 });
     if (!k && me.book.length < 2) { await say('Und jetzt der grosse Zauberspruch!', 'v/alle'); still(sig); }
     const slow = at.map(i => spoken(five[i])), light = p => [...rune.children].forEach((e, i) => e.classList.toggle('lit', p * n > i + .1));
-    const r = await hearIt({ sig, count: n, help: () => speak(...slow), onLevel: light, wrong: u => !!u.short, onMiss: async x => { replay(tablet, 'wob'); if (x > 1) await speak('v/hoer-mal', ...slow); } });
-    light(1); if (done) break;
-    fx.color(RUNES[at[0]]); await fire(r, sig, 1.4); hush(1100); sfx.hit(k + 4); sfx.thud(); actor.pose('hit', 700); actor.ouch(600); impact(b.bits, .9); replay($('#world'), 'shake'); await wait(700, sig);
+    await hearIt({ sig, count: n, help: () => speak(...slow), onLevel: light, wrong: u => !!u.short, onMiss: async x => { replay(tablet, 'wob'); if (x > 1) await speak('v/hoer-mal', ...slow); } });
+    // the runes leave the tablet and circle the boss, faster with every part
+    light(1); hush(done ? 9000 : 1500); fx.orb.on = false; replay($('#wand'), 'cast'); const from = [...rune.children].map(spot); desk(false); circle();
+    at.forEach((i, x) => { fx.join({ i, col: RUNES[i], txt: text(five[i]), from: from[x] }); sound('cast', { at: x * .12, rate: .85 + i * .09 }); }); sfx.charge(k / parts.length);
+    actor.rest = k ? 'weak' : 'idle'; await wait(650, sig); actor.pose('hit', 450); actor.hop(); replay($('#world'), 'shake'); await wait(done ? 550 : 350, sig);
   }
-  const to = actor.mid; hush(6000); const from = spot(tablet); await wait(250, sig); desk(false); fx.orb.on = false; runeBar(five, 5, -1, 5); sfx.beam();
-  await fx.mega({ x: from.x, y: from.y - 60 }, to, RUNES, (i, all) => { sound('cast', { rate: 1 + i * .07 }); if (all) { sfx.hit(4); sfx.thud(); actor.pose('hit'); actor.ouch(700); quake(); flash(); } }); still(sig); dim(0); await wait(650, sig);
+  // all five are up there: faster and faster, and then they strike
+  const to = actor.mid; hush(9000); runeBar(five, 5, -1, 5); sfx.drums(); sfx.beam(); actor.pose('weak'); actor.giggle(1300); dim(.72, 500);
+  await fx.release(to, (i, all) => { sound('cast', { rate: 1 + i * .08 }); sfx.hit(i); actor.pose('hit'); replay($('#world'), 'shake'); if (all) { sfx.thud(); actor.ouch(700); quake(); flash(); } }); still(sig); dim(0); await wait(650, sig);
   // 3. down it goes
   await film(sig, async cut => {
     actor.pose('dead'); actor.drop(480); const c = to;
