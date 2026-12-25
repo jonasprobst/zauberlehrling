@@ -9,7 +9,7 @@ Ein Abenteuer für mutige Zauberer, die lesen lernen: Lies Silben laut, besiege 
 1. **Zauberer anlegen** und einmal A, E, I, O und U sagen. So lernt der Zauberstab deine Stimme.
 2. **Durch den Dungeon gehen:** Tippe auf die Pfeile. Tippe auch auf die komischen Sachen, die du unterwegs findest!
 3. **Monster besiegen:** Lies die Silbe fünfmal laut. Dann gehört die Rune dir.
-4. **Boss besiegen:** Lies deine fünf Runen einzeln. Dann leuchten zwei davon auf: Lies sie zusammen als Zauberspruch.
+4. **Boss besiegen:** Lies deine fünf Runen einzeln. Dann kommt der ganze Zauberspruch: immer zwei Runen zusammen, bis der Boss umfällt.
 5. **Zauberbuch füllen:** Jeder Spruch kommt in dein Buch. Lies ihn dort nochmal, und er zaubert wieder.
 
 Tippen greift nie an, nur deine Stimme! Du kommst nicht weiter? Tippe auf die Silbe, dann hörst du sie. Verlieren kann man nicht.

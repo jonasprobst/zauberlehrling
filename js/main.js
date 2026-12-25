@@ -1,5 +1,5 @@
 import { db, save, newProfile } from './store.js';
-import { STEPS, CONSONANTS, pickFive, pickWord, learn, vowelOf, show as styled } from './words.js';
+import { STEPS, CONSONANTS, pickFive, portions, learn, vowelOf, show as styled } from './words.js';
 import { VOWELS, soundsWrong, vowelPart, earUsable } from './ear.js';
 import { mic, openMic, listen, learnVowel, speak, preload, quiet, hush, onlineAvailable } from './voice.js';
 import { MONSTERS } from './monsters.js';
@@ -9,7 +9,7 @@ import { Scene, planDungeon } from './scene.js';
 import { Actor, wantPoses } from './actor.js';
 import { gateFilm, doorFilm } from './films.js';
 import { Fx, RUNES } from './fx.js';
-import { sfx, sound, audio } from './sound.js';
+import { sfx, sound, audio, air } from './sound.js';
 
 const $ = s => document.querySelector(s), screen = $('#screen'), play = $('#play'), tablet = $('#tablet');
 const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -29,8 +29,8 @@ RUNES.concat('#6d6478').forEach((c, i) => { const t = setInterval(() => { const 
 
 // ── helpers ──
 class Gone extends Error {}
-/** Start something new: stops everything that was still running. */
-function begin() { job?.abort(); quiet(); hideBubble(); Object.assign(fx.orb, { on: false }); fx.guard.on = 0; $('#film').hidden = true; $('#row').innerHTML = ''; play.hidden = true; dim(0); $('#fx').classList.remove('low'); job = new AbortController(); return job.signal; }
+/** Start something new: stops everything that was still running. The night has an owl that the ear takes for a voice, so wherever it listens it is 'dungeon'. */
+function begin(where = 'night') { job?.abort(); quiet(); air(where); hideBubble(); Object.assign(fx.orb, { on: false }); fx.guard.on = 0; $('#film').hidden = true; $('#row').innerHTML = ''; play.hidden = true; dim(0); $('#fx').classList.remove('low'); job = new AbortController(); return job.signal; }
 const wait = (ms, sig) => new Promise((ok, no) => { if (sig.aborted) return no(new Gone()); const t = setTimeout(ok, ms); sig.addEventListener('abort', () => { clearTimeout(t); no(new Gone()); }, { once: true }); });
 const still = sig => { if (sig.aborted) throw new Gone(); };
 const guard = p => p.catch(e => { if (!(e instanceof Gone)) throw e; });
@@ -53,8 +53,6 @@ const icon = n => `<img src="${src('ico-' + n)}" alt="" draggable="false">`;
 const ARROW = '<svg viewBox="0 0 100 100"><path d="M50 8L88 50H66V90H34V50H12Z" fill="#fff8e6" stroke="#6a3a14" stroke-width="8" stroke-linejoin="round"/></svg>';
 /** Syllables written as one word, each in its rune colour; `at` are their places among the five. */
 const spellHtml = (five, at, style, tag = 'span') => at.map((i, k) => `<${tag} style="--rc:${RUNES[i]}">${style === 'Gross' && k ? five[i].toLowerCase() : styled(five[i], style)}</${tag}>`).join('');
-/** Which runes of a spell in the book are read; old entries get theirs now. */
-const wordOf = e => e.word || pickWord(e.five, {}, me.word, () => 0);
 
 // keep the screen on: the player talks and hardly ever touches it
 let awake = null;
@@ -98,7 +96,7 @@ async function enter(p) {
 
 // ── the wand learns the child's voice ──
 async function teach(back = hub) {
-  const sig = begin(), ear = {};
+  const sig = begin('dungeon'), ear = {};
   const page = i => show(`<div class="page dim"><h2>Dein Zauberstab lernt dich kennen</h2>${hero(me.color, i < 5 ? 'front' : 'win')}<p class="sub">${i < 5 ? `Sag ganz lang: <b>${VOWELS[i]}${VOWELS[i].toLowerCase().repeat(4)}</b>` : 'Geschafft!'}</p>
     <div class="gems">${VOWELS.map((v, k) => `<div class="gem ${k < i ? 'ok' : k === i ? 'now' : ''}">${v}</div>`).join('')}</div><div class="bar"><i></i></div><button class="btn calm" data-do="skip">Überspringen</button></div>`,
   { skip: () => { me.ear ??= {}; save(); back(); } });
@@ -136,7 +134,7 @@ const runeBar = (five, n, now = -1, used = 0) => { $('#runes').innerHTML = five.
 const desk = on => { $('#desk').classList.toggle('off', !on); $('#wand').classList.toggle('off', !on); if (on) placeOrb(); };
 
 async function dungeon() {
-  const sig = begin(), five = pickFive(me), trouble = {};
+  const sig = begin('dungeon'), five = pickFive(me), trouble = {};
   const gang = shuffle(MONSTERS.filter(m => !(me.lastGang || []).includes(m.id))).slice(0, 5).map(m => m.id);
   const boss = rnd(BOSSES.filter(b => b.id !== me.lastBoss && !me.book.slice(-1).some(e => e.boss === b.id))).id;
   const rooms = planDungeon(gang, boss, me.lastEggs); let n = 0; me.lastEggs = rooms.filter(r => r.egg).map(r => r.egg); save();
@@ -150,14 +148,14 @@ async function dungeon() {
     const side = await chooseWay(sig); await leaveRoom(); still(sig);
     sfx.step(); await scene.walk(side); still(sig); actor.enter();
   }
-  const word = await bossFight(bossOf(boss), five, trouble, sig);
+  await bossFight(bossOf(boss), five, trouble, sig);
   const grown = learn(me, five, trouble); me.lastBoss = boss; me.lastGang = gang;
-  me.book.push({ five, word, boss, style: me.style }); if (me.book.length > 200) me.book.shift(); save();
+  me.book.push({ five, boss, style: me.style }); if (me.book.length > 200) me.book.shift(); save();
   await reward(grown, sig);
 }
 /** Fetch what this run needs, in the order it will be seen. */
 async function ahead(rooms, five, gang, boss, sig) {
-  preload([...five.map(spoken), ...gang.flatMap(m => [`v/${m}-hi`, `v/${m}-bye`]), 'v/' + boss, ...['wake', 0, 1, 2, 3, 4, 'bye'].map(k => `v/${boss}-${k}`)]);
+  preload([...five.map(spoken), 'v/' + boss, ...['wake', 0, 1, 2, 3, 4, 'bye'].map(k => `v/${boss}-${k}`)]);
   for (const c of [...RUNES, '#ffc62e', '#46b8ff', '#ffb02e', '#ff6a1e']) { tinted('bolt', c); tinted('boom', c); await wait(120, sig); }
   for (const id of gang) { await wantPoses(id); still(sig); }
   await want('tor', 'iron-l', 'iron-r', 'lock', 'lock-wake', 'hall-' + boss); await wantPoses(boss, true); await want('book', 'book-shut', 'hero-win');
@@ -169,17 +167,16 @@ async function leaveRoom() { if (actor.id) { await actor.el.animate([{ opacity: 
 async function drill(room, syl, n, trouble, sig) {
   const m = MONSTERS.find(q => q.id === room.monster), col = RUNES[n]; fx.color(col); fx.guard.cols = RUNES;
   const slots = k => { $('#slots').innerHTML = [0, 1, 2, 3, 4].map(i => `<div class="slot ${len(syl)} ${i < k ? 'on' : ''}" style="--rc:${col}">${text(syl)}</div>`).join(''); };
-  actor.hop(); slots(0); const hi = speak(`v/${m.id}-hi`); if (!db.sound) sfx.grunt(m.voice);
-  await wait(550, sig); await hi; still(sig); // a tap cuts it short
+  actor.hop(); slots(0); sound('m-' + m.id); hush(1000);
+  await wait(650, sig);
   if (!me.runs && !n) { tablet.className = len(syl); $('#rune').className = ''; $('#rune').textContent = text(syl); desk(true); await say('Lies laut vor, was auf dem Stein steht! Fünf Mal!', 'v/lies'); still(sig); }
   for (let k = 0; k < 5; k++) {
-    const r = await cast(syl, trouble, sig, () => { actor.giggle(); sfx.grunt(m.voice, true); });
+    const r = await cast(syl, trouble, sig, () => { actor.giggle(); sound('m-' + m.id, { rate: 1.12 }); hush(900); });
     await fire(r, sig); sfx.hit(k); actor.pose('hit', 420); actor.ouch(); impact(m.bits); replay($('#world'), 'shake'); slots(k + 1); replay($('#slots').children[k], 'pop'); hush(480);
     await wait(k < 4 ? 260 : 380, sig);
   }
   desk(false); actor.pose('dead'); actor.drop(); sfx[m.end](); const c = actor.mid;
   if (['crumble', 'poof', 'sink'].includes(m.end)) fx.smoke(c.x, c.y + 40, 18, 70);
-  guard(wait(450, sig).then(() => speak(`v/${m.id}-bye`)));
   await wait(1100, sig);
   // the rune rises from what is left and flies to its place
   sfx.rune(); const to = spot($('#runes').children[n]), T = text(syl), dys = getComputedStyle(document.body).fontFamily;
@@ -251,7 +248,7 @@ async function entrance(b, cut) {
   const v = b.id === 'drache' ? .9 : b.id === 'koenig' ? 1.3 : .7;
   await cut.wait(150); cut.do(() => { actor.pose('laugh'); sound('laugh-' + b.id); quake(); }); if (!cut.skipped) await cut.race(actor.giggle()); if (!cut.skipped) await cut.race(actor.giggle());
   cut.do(() => actor.pose('idle')); await cut.wait(200); cut.do(() => actor.pose('laugh')); await cut.talk(b.wake, `v/${b.id}-wake`); cut.do(() => { actor.pose('attack', 900); actor.lunge(); sfx.roar(v); quake(); });
-  await cut.wait(350); cut.do(() => sfx.drums()); await cut.wait(500); await cut.talk(b.name + '!', 'v/' + b.id); await cut.wait(350); actor.pose('idle');
+  await cut.wait(350); cut.do(() => sfx.drums()); await cut.wait(500); actor.pose('laugh'); await cut.talk(b.me, 'v/' + b.id); await cut.wait(350); actor.pose('idle');
 }
 
 async function bossFight(b, five, trouble, sig) {
@@ -269,14 +266,20 @@ async function bossFight(b, five, trouble, sig) {
     } else await wait(350, sig);
     await taunt; still(sig);
   }
-  // 2. cast: a few of the runes, in one go
-  const at = pickWord(five, trouble, me.word), n = at.length, N = at.reduce((c, i) => c + five[i].length, 0), rune = $('#rune');
-  hideBubble(); actor.pose('attack', 900); actor.lunge(); sfx.roar(.8); sfx.drums(); quake(); dim(.55, 700); runeBar(five, 5); [...$('#runes').children].forEach((e, i) => e.classList.add(at.includes(i) ? 'now' : 'used')); await wait(1000, sig);
-  tablet.className = 'all' + (N > 11 ? ' wrap' : ''); tablet.style.setProperty('--n', N); rune.className = 'spell'; rune.innerHTML = spellHtml(five, at, me.style); tablet.style.fontSize = ''; const room = tablet.clientWidth * .88 / rune.offsetWidth; if (room < 1) tablet.style.fontSize = parseFloat(getComputedStyle(tablet).fontSize) * room + 'px'; fx.color('#fff09a'); desk(true); replay(tablet, 'new'); Object.assign(fx.orb, { on: true, goal: 0, p: 0 });
-  if (me.book.length < 2) { await say('Und jetzt alle zusammen!', 'v/alle'); still(sig); }
-  const slow = at.map(i => spoken(five[i])), light = p => [...rune.children].forEach((e, i) => e.classList.toggle('lit', p * n > i + .1));
-  await hearIt({ sig, count: n, help: () => speak(...slow), onLevel: light, wrong: u => !!u.short, onMiss: async k => { replay(tablet, 'wob'); if (k > 1) await speak('v/hoer-mal', ...slow); } });
-  light(1); hush(6000); const from = spot(tablet), to = actor.mid; await wait(250, sig); desk(false); fx.orb.on = false; runeBar(five, 5, -1, 5); sfx.beam();
+  // 2. cast: the whole spell, a few runes at a time
+  const parts = portions(five, me.word), rune = $('#rune');
+  hideBubble(); actor.pose('attack', 900); actor.lunge(); sfx.roar(.8); sfx.drums(); quake(); dim(.55, 700); runeBar(five, 5); await wait(1000, sig); actor.pose('idle');
+  for (const [k, at] of parts.entries()) {
+    const n = at.length, N = at.reduce((c, i) => c + five[i].length, 0), done = k === parts.length - 1;
+    [...$('#runes').children].forEach((e, i) => { e.classList.toggle('now', at.includes(i)); e.classList.toggle('used', i < at[0]); });
+    tablet.className = 'all' + (N > 11 ? ' wrap' : ''); tablet.style.setProperty('--n', N); rune.className = 'spell'; rune.innerHTML = spellHtml(five, at, me.style); tablet.style.fontSize = ''; const room = tablet.clientWidth * .88 / rune.offsetWidth; if (room < 1) tablet.style.fontSize = parseFloat(getComputedStyle(tablet).fontSize) * room + 'px'; fx.color('#fff09a'); desk(true); replay(tablet, 'new'); Object.assign(fx.orb, { on: true, goal: 0, p: 0 });
+    if (!k && me.book.length < 2) { await say('Und jetzt der grosse Zauberspruch!', 'v/alle'); still(sig); }
+    const slow = at.map(i => spoken(five[i])), light = p => [...rune.children].forEach((e, i) => e.classList.toggle('lit', p * n > i + .1));
+    const r = await hearIt({ sig, count: n, help: () => speak(...slow), onLevel: light, wrong: u => !!u.short, onMiss: async x => { replay(tablet, 'wob'); if (x > 1) await speak('v/hoer-mal', ...slow); } });
+    light(1); if (done) break;
+    fx.color(RUNES[at[0]]); await fire(r, sig, 1.4); hush(1100); sfx.hit(k + 4); sfx.thud(); actor.pose('hit', 700); actor.ouch(600); impact(b.bits, .9); replay($('#world'), 'shake'); await wait(700, sig);
+  }
+  const to = actor.mid; hush(6000); const from = spot(tablet); await wait(250, sig); desk(false); fx.orb.on = false; runeBar(five, 5, -1, 5); sfx.beam();
   await fx.mega({ x: from.x, y: from.y - 60 }, to, RUNES, (i, all) => { sound('cast', { rate: 1 + i * .07 }); if (all) { sfx.hit(4); sfx.thud(); actor.pose('hit'); actor.ouch(700); quake(); flash(); } }); still(sig); dim(0); await wait(650, sig);
   // 3. down it goes
   await film(sig, async cut => {
@@ -285,22 +288,17 @@ async function bossFight(b, five, trouble, sig) {
     else if (b.id === 'koenig') { sound('lid'); await cut.wait(1200); await cut.talk(b.bye, `v/${b.id}-bye`); actor.pose('bye'); cut.do(() => sound('run')); await cut.play(actor.el, Array.from({ length: 13 }, (_, j) => ({ transform: `translate(${(j / 12) ** 1.5 * innerWidth * 1.15}px,${j % 2 && !calm() ? -7 : 0}%) rotate(${calm() ? 0 : j % 2 ? 5 : -3}deg)` })), { duration: 1350, fill: 'forwards' }); }
     else { sound('balloon'); await cut.wait(1300); cut.do(() => { sound('hatch'); actor.move([0, -1, 1, -1, 1, 0].map(k => ({ transform: `rotate(${k * 2}deg)` })), 700); }); await cut.wait(1100); cut.do(() => { const x = c.x + c.s * .27, y = c.y + c.s * .3; actor.pose('bye'); actor.hop(); fx.boom(x, y, c.s * .5, '#ffc62e'); fx.bits(x, y, ['#fff3d6', '#e0453f'], 14, .7); }); await cut.talk(b.bye, `v/${b.id}-bye`); await cut.wait(500); }
   });
-  return at;
 }
 
 // ── the book of magic ──
 // how a beaten boss looks in the book
 const beaten = id => src(`${id}-${id === 'koenig' ? 'dead' : 'bye'}`);
-const bookHtml = (e, pic = beaten(e.boss), cls = '') => `<div class="book ${cls}"><img class="paper" src="${src('book')}" alt=""><img class="foe" src="${pic}" alt="${bossOf(e.boss).name}"><div class="spell">${spellHtml(e.five, wordOf(e), e.style, 'b')}</div></div>`;
-/** Write the spell as large as the page allows: on one line if that stays readable, else below each other. */
+const bookHtml = (e, pic = beaten(e.boss), cls = '') => `<div class="book ${cls}"><img class="paper" src="${src('book')}" alt=""><img class="foe" src="${pic}" alt="${bossOf(e.boss).name}"><div class="spell">${portions(e.five, me.word).map(at => `<div>${spellHtml(e.five, at, e.style, 'b')}</div>`).join('')}</div></div>`;
+/** Write the spell as large as the page allows, one portion per line. */
 function fit(book) {
-  const box = book.querySelector('.spell'), W = box.clientWidth, H = box.clientHeight, tags = [...box.children], n = tags.length; if (!W) return; let best = [0, ''];
-  for (const way of ['line', 'two', 'one']) {
-    if (way === 'two' && n < 3) continue; box.className = 'spell ' + way; box.style.fontSize = '40px';
-    const w = tags.map(t => t.offsetWidth), h = tags[0].offsetHeight, rows = way === 'line' ? 1 : way === 'two' ? Math.ceil(n / 2) : n, wide = way === 'line' ? w.reduce((a, b) => a + b, 0) * 1.02 : way === 'two' ? 2.12 * Math.max(...w) : Math.max(...w);
-    const f = 40 * Math.min(W / wide, H / (rows * 1.12 * h), .26 * W / 40); if (f > best[0]) best = [f, way]; if (way === 'line' && f > .2 * W) break;
-  }
-  box.className = 'spell ' + best[1]; box.style.fontSize = best[0] * .97 + 'px';
+  const box = book.querySelector('.spell'), W = box.clientWidth, H = box.clientHeight, rows = [...box.children]; if (!W) return;
+  box.style.fontSize = '40px'; const wide = Math.max(...rows.map(r => r.offsetWidth)), high = rows.reduce((h, r) => h + r.offsetHeight, 0) + (rows.length - 1) * 8;
+  box.style.fontSize = 40 * Math.min(W / wide, H / high, .24 * W / 40) + 'px';
 }
 document.fonts?.addEventListener('loadingdone', () => screen.querySelectorAll('.book').forEach(fit));
 
@@ -322,17 +320,23 @@ async function writeSpell(sig) {
 
 /** Leaf through the spells; reading one aloud shows its magic again. */
 async function book(at = me.book.length - 1) {
-  const sig = begin(), e = me.book[at], b = bossOf(e.boss), pic = p => src(`${b.id}-${p}`); sfx.page(); for (const c of [...RUNES, '#ffc62e']) { tinted('bolt', c); tinted('boom', c); } want(b.id + '-hit');
+  const sig = begin('dungeon'), e = me.book[at], b = bossOf(e.boss), pic = p => src(`${b.id}-${p}`); sfx.page(); for (const c of [...RUNES, '#ffc62e']) { tinted('bolt', c); tinted('boom', c); } want(b.id + '-hit');
   show(`<button class="round corner l" data-do="back" aria-label="Zurück">${icon('castle')}</button><div class="page dim bookpage"><h2>Dein Zauberbuch</h2>${bookHtml(e, pic('idle'), 'turn')}<div class="under"><div class="talk">${icon('mic')}<div class="bar"><i></i></div></div><div class="nav"><button class="flip" data-do="prev" ${at ? '' : 'disabled'} aria-label="Zurückblättern" style="--a:-90deg">${ARROW}</button>${at + 1} / ${me.book.length}<button class="flip" data-do="next" ${at < me.book.length - 1 ? '' : 'disabled'} aria-label="Weiterblättern" style="--a:90deg">${ARROW}</button></div></div></div>`,
     { back: hub, prev: () => guard(book(at - 1)), next: () => guard(book(at + 1)) });
-  const el = screen.querySelector('.spell'), bar = screen.querySelector('.bar'), foe = screen.querySelector('.foe'), light = p => { bar.style.setProperty('--p', p); [...el.children].forEach((s, i) => s.classList.toggle('lit', p * el.children.length > i + .1)); };
-  const slow = wordOf(e).map(i => spoken(e.five[i])); preload(slow); el.onclick = () => speak(...slow);
+  const el = screen.querySelector('.spell'), bar = screen.querySelector('.bar'), foe = screen.querySelector('.foe'), rows = [...el.children], parts = portions(e.five, me.word).map(at => at.map(i => spoken(e.five[i])));
+  const light = (row, p) => { bar.style.setProperty('--p', p); [...row.children].forEach((s, i, all) => s.classList.toggle('lit', p * all.length > i + .1)); };
+  preload(parts.flat()); rows.forEach((row, i) => { row.onclick = () => speak(...parts[i]); });
   await wait(500, sig);
   for (;;) {
-    const u = await listen({ count: el.children.length, signal: sig, onLevel: light }); still(sig); if (u.short) continue; light(1); hush(4500); sfx.beam();
+    for (const row of rows) {
+      rows.forEach(r => r.classList.toggle('now', r === row));
+      while ((await listen({ count: row.children.length, signal: sig, onLevel: p => light(row, p) }) || {}).short) still(sig);
+      still(sig); light(row, 1); if (row !== rows.at(-1)) { sfx.rune(); hush(650); await wait(300, sig); }
+    }
+    rows.forEach(r => r.classList.remove('now')); hush(4500); sfx.beam();
     await fx.mega(spot(el), spot(foe), RUNES, (i, all) => { sound('cast', { rate: 1 + i * .07 }); if (all) { foe.src = pic('hit'); sfx.hit(4); flash(); } }); still(sig); await wait(500, sig);
     foe.src = beaten(b.id); foe.animate([{ transform: 'translateY(-8%)' }, { transform: 'none' }], 200); sfx.rune(); $('#fx').classList.add('low'); fx.confetti(); // and down goes the boss once more
-    await wait(4000, sig); $('#fx').classList.remove('low'); light(0); foe.src = pic('idle');
+    await wait(4000, sig); $('#fx').classList.remove('low'); rows.forEach(r => light(r, 0)); foe.src = pic('idle');
   }
 }
 
@@ -347,16 +351,16 @@ function parents(id) {
     <div class="panel"><h3>${esc(p.name)}</h3><div>Stufe (frühere Stufen kommen weiter vor)</div><div class="row">${STEPS.map((l, i) => chip(i === p.step, 'step', i, `${i + 1}. ${l.hint} · ${l.list[5]}`)).join('')}</div>${sw('auto', p.auto, 'Nächste Stufe von selbst, wenn es gut klappt')}
       <div>Diese Buchstaben kommen vor</div><div class="row">${CONSONANTS.map(c => chip(!p.off.includes(c), 'cons', c, c)).join('')}</div>
       <div>Schreibweise</div><div class="row">${['GROSS', 'klein', 'Gross'].map(s => chip(p.style === s, 'style', s, styled('MA', s))).join('')}</div>
-      <div>So viele Silben hat der Zauberspruch am Schluss beim Boss</div><div class="row">${[2, 3, 4, 5].map(n => chip((p.word || 2) === n, 'word', n, n)).join('')}</div>
+      <div>So viele Silben vom Zauberspruch kommen beim Boss aufs Mal</div><div class="row">${[2, 3, 4, 5].map(n => chip((p.word || 2) === n, 'word', n, n)).join('')}</div>
       <div><b>${p.runs}</b> Dungeons geschafft, <b>${Object.keys(p.syl).length}</b> verschiedene Silben gelesen. ${hard.length ? 'Noch schwierig (kommen öfter dran):' : ''}</div><div class="row">${hard.map(([k]) => `<span class="chip warn">${esc(k)}</span>`).join('')}</div>
       <div>Stimme: ${earUsable(p.ear) ? '✅ gelernt' : '⚠️ nicht gelernt oder zu undeutlich. Es zählt jede Stimme.'}</div>
       <div class="row"><button class="btn calm" data-do="teach">Stimme neu lernen</button><button class="btn calm hold" id="del">Löschen (halten)</button></div></div>` : ''}
-    <div class="panel"><h3>Allgemein</h3>${sw('dys', db.font === 'dys', 'Schrift OpenDyslexic (statt Andika)')}${sw('sound', db.sound, 'Töne und Stimmen')}${sw('strict', db.strict, 'Genauer hinhören (lehnt falsche Vokale eher ab)')}${onlineAvailable ? sw('online', db.online, 'Zusätzlich Spracherkennung des Browsers nutzen (kann Ton an den Browser-Hersteller senden)') : ''}
+    <div class="panel"><h3>Allgemein</h3>${sw('dys', db.font === 'dys', 'Schrift OpenDyslexic (statt Andika)')}${sw('sound', db.sound, 'Töne und Stimmen')}${sw('air', db.air, 'Leise Umgebungsgeräusche')}${sw('strict', db.strict, 'Genauer hinhören (lehnt falsche Vokale eher ab)')}${onlineAvailable ? sw('online', db.online, 'Zusätzlich Spracherkennung des Browsers nutzen (kann Ton an den Browser-Hersteller senden)') : ''}
       <p>Ein Zauber wirkt nur, wenn das Mikrofon eine Stimme hört. Das Spiel erkennt den <b>Vokal</b>, nicht den Konsonanten: MO statt MA fällt auf, LA statt MA nicht. Beim ganzen Zauberspruch hört es nur, ob lang genug gesprochen wurde. Der erste Fehler bleibt still, beim zweiten sagt das Spiel die Silbe vor, danach geht es weiter. Tippen auf die Silbe liest sie vor.</p></div></div>`,
   { home, who: parents, step: i => { p.step = +i; save(); parents(p.id); }, style: s => { p.style = s; save(); parents(p.id); }, word: n => { p.word = +n; save(); parents(p.id); }, cons: c => { const i = p.off.indexOf(c); if (i >= 0) p.off.splice(i, 1); else if (p.off.length < CONSONANTS.length - 2) p.off.push(c); save(); parents(p.id); },
     teach: async () => { me = p; if (await openMic()) guard(teach(() => parents(p.id))); else tell('Das Mikrofon ist nicht erlaubt.'); } });
   screen.scrollTop = top;
-  screen.querySelectorAll('[data-sw]').forEach(i => i.onchange = () => { if (i.dataset.sw === 'dys') db.font = i.checked ? 'dys' : 'andika'; else if (i.dataset.sw === 'auto') p.auto = i.checked; else db[i.dataset.sw] = i.checked; applyFont(); save(); });
+  screen.querySelectorAll('[data-sw]').forEach(i => i.onchange = () => { if (i.dataset.sw === 'dys') db.font = i.checked ? 'dys' : 'andika'; else if (i.dataset.sw === 'auto') p.auto = i.checked; else db[i.dataset.sw] = i.checked; applyFont(); save(); air(); });
   if (p) hold($('#del'), () => { db.profiles.splice(db.profiles.indexOf(p), 1); save(); parents(); });
 }
 home();

@@ -74,7 +74,7 @@ export function listen({ min = 170, full = 900, pause = 260, count = 0, onLevel 
       }
       if (count) {
         onLevel(Math.min(1, Math.max(voiced / (count * 420), Math.min(parts, count) * .999 / count)), Math.min(1, f.rms * 6));
-        const enough = voiced >= count * 200;
+        const enough = voiced >= count * (parts >= count ? 110 : 160);
         if (enough && silent > (parts >= count ? 750 : 1300)) end({ frames, heard });
         else if (voiced > count * 2500) end({ frames, heard });
         else if (silent > 4000 && voiced > 200) end({ frames, heard, short: true });
