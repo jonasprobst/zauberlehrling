@@ -1,4 +1,4 @@
-# Zauberlehrling – Concept (3.1)
+# Zauberlehrling – Concept (3.2)
 
 *Locked. Changes from here on are decided together.*
 
