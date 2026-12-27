@@ -257,6 +257,7 @@ async function bossFight(b, five, trouble, sig) {
   for (let i = 0; i < 5; i++) {
     fx.color(RUNES[i]); runeBar(five, 5, i, i); hush(500);
     const r = await cast(five[i], trouble, sig, () => { actor.pose('laugh', 800); actor.giggle(); sfx.grunt(.6, true); });
+    $('#desk').classList.add('off'); // read once is enough here, so the rune goes away until the next one
     await fire(r, sig, 1.25); hush(1400); if (i === 2) actor.rest = 'weak';
     sfx.hit(i); sfx.thud(); actor.pose('hit', 620); actor.ouch(600); impact(b.bits, .8); replay($('#world'), 'shake');
     runeBar(five, 5, -1, i + 1); const taunt = say(b.taunt[i], `v/${b.id}-${i}`); await wait(850, sig);
