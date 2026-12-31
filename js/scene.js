@@ -65,8 +65,8 @@ export function planDungeon(monsters, boss, last = [], rnd = Math.random) {
 
 // colour and places (%) of the two flames
 const STD = [[20.5, 42], [79.5, 42]], PIL = [[23.5, 44], [76.5, 44]], HALL = [[8.5, 33], [91.5, 33]];
-const LIGHT = { stein: '#ff9a2e', gruft: '#39b6ff', moos: '#ffcf3a', lila: '#ff9a2e', glut: '#ff6a1e', gate: '#ff9a2e', tor: '#ff8a2e', 'hall-koenig': '#7dff5a', 'hall-steingott': '#ff9a2e', 'hall-drache': '#ff7a1e' };
-const FLAMES = { 'moos-a': PIL, 'glut-b': PIL, gate: [[20.2, 41], [80.3, 41]], tor: [[23.7, 47], [76.2, 47]], 'hall-koenig': HALL, 'hall-steingott': HALL, 'hall-drache': HALL };
+const LIGHT = { stein: '#ff9a2e', gruft: '#39b6ff', moos: '#ffcf3a', lila: '#ff9a2e', glut: '#ff6a1e', gate: '#ff9a2e', tor: '#ff8a2e', 'hall-koenig': '#7dff5a', 'hall-steingott': '#ff9a2e', 'hall-drache': '#ff7a1e', 'hall-ratte': '#ff8a2e', 'hall-gack': '#ffb52e', 'hall-schlange': '#ff4fd8' };
+const FLAMES = { 'moos-a': PIL, 'glut-b': PIL, gate: [[20.2, 41], [80.3, 41]], tor: [[23.7, 47], [76.2, 47]], 'hall-koenig': HALL, 'hall-steingott': HALL, 'hall-drache': HALL, 'hall-ratte': HALL, 'hall-gack': HALL, 'hall-schlange': HALL };
 const depth = r => r.pic === 'gate' ? .463 : r.pic === 'tor' ? .35 : r.pic === FORK ? .5 : .34;
 const plain = (el, frames, o) => el.animate(frames, o).finished;
 const img = (n, cls = '', style = '') => `<img class="${cls}" style="${style}" src="${src(n)}" alt="" decoding="sync" draggable="false">`;

@@ -15,6 +15,16 @@ const shapes = {
   rock(g, s) { g.lineWidth = s * .16; g.lineJoin = 'round'; g.strokeStyle = DARK; g.beginPath(); [[-.9, -.3], [-.3, -.9], [.6, -.75], [1, .1], [.5, .85], [-.6, .75]].forEach(q => g.lineTo(q[0] * s, q[1] * s)); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#ffffff55'; g.beginPath(); g.moveTo(-.7 * s, -.3 * s); g.lineTo(-.25 * s, -.75 * s); g.lineTo(.45 * s, -.6 * s); g.lineTo(-.1 * s, -.2 * s); g.fill(); },
   bone(g, s) { for (const [c, w] of [[DARK, .16], ['#f3e6c0', 0]]) { g.fillStyle = g.strokeStyle = c; g.lineWidth = s * (.38 + w * 2); g.beginPath(); g.moveTo(-s * .7, 0); g.lineTo(s * .7, 0); g.stroke(); for (const x of [-1, 1]) for (const y of [-1, 1]) { g.beginPath(); g.arc(x * s * .8, y * s * .24, s * (.27 + w), 0, 7); g.fill(); } } },
 };
+// what the bosses throw, in its own colours
+const inked = (g, w, col, path) => { g.lineWidth = w; g.lineJoin = 'round'; g.strokeStyle = DARK; g.fillStyle = col; g.beginPath(); path(); g.closePath(); g.fill(); g.stroke(); };
+Object.assign(shapes, {
+  egg(g, s) { inked(g, s * .14, '#f7ead0', () => { g.moveTo(0, -s); g.bezierCurveTo(s * .55, -s, s * .8, 0, s * .72, s * .3); g.bezierCurveTo(s * .62, s * .95, -s * .62, s * .95, -s * .72, s * .3); g.bezierCurveTo(-s * .8, 0, -s * .55, -s, 0, -s); }); g.fillStyle = '#b98a5c'; for (const [x, y, r] of [[-.3, -.2, .09], [.25, .1, .12], [.05, -.55, .07], [-.15, .45, .1], [.42, -.25, .06]]) { g.beginPath(); g.arc(x * s, y * s, r * s, 0, 7); g.fill(); } g.fillStyle = '#ffffffaa'; g.beginPath(); g.ellipse(-s * .3, -s * .5, s * .1, s * .22, .5, 0, 7); g.fill(); },
+  cheese(g, s) { inked(g, s * .14, '#ffe07a', () => { g.moveTo(-s, -s * .1); g.lineTo(s * .35, -s * .75); g.lineTo(s, -s * .1); }); inked(g, s * .14, '#ffc42e', () => { g.rect(-s, -s * .1, s * 2, s * .75); }); g.fillStyle = '#d18a12'; for (const [x, y, r] of [[-.55, .25, .17], [.1, .4, .12], [.5, .15, .2], [.3, -.38, .1]]) { g.beginPath(); g.arc(x * s, y * s, r * s, 0, 7); g.fill(); } },
+  slime(g, s) { inked(g, s * .14, '#6fd12e', () => { g.moveTo(-s * .75, 0); g.bezierCurveTo(-s * .8, -s * .7, -s * .2, -s * .9, s * .1, -s * .7); g.bezierCurveTo(s * .7, -s * .85, s, -s * .2, s * .75, s * .1); g.bezierCurveTo(s * .72, s * .7, s * .42, s * .62, s * .38, s * .3); g.bezierCurveTo(s * .3, s * 1.15, -s * .12, s * 1.1, -s * .14, s * .38); g.bezierCurveTo(-s * .24, s * .8, -s * .7, s * .75, -s * .75, 0); }); g.fillStyle = '#e6ffb0'; g.beginPath(); g.ellipse(-s * .32, -s * .4, s * .2, s * .1, -.6, 0, 7); g.fill(); },
+  feather(g, s) { g.lineWidth = Math.max(1.5, s * .12); g.strokeStyle = DARK; g.beginPath(); g.moveTo(0, -s); g.quadraticCurveTo(s * .55, -s * .1, 0, s * .7); g.quadraticCurveTo(-s * .55, -s * .1, 0, -s); g.fill(); g.stroke(); g.beginPath(); g.moveTo(0, -s * .5); g.lineTo(0, s); g.stroke(); },
+});
+// what is left of it on the shield: splinters, colour of the splash
+const LANDS = { egg: [[['bit', '#fff3dc'], ['drop', '#ffb81e']], '#ffc62e'], cheese: [[['cheese', '#ffc42e'], ['drop', '#ffd95e']], '#ffc62e'], slime: [[['drop', '#6fd12e']], '#7fe03a'] };
 const rand = (a, b) => a + Math.random() * (b - a), any = a => a[Math.random() * a.length | 0];
 const PARTY = ['#ff5d6c', '#ffb02e', '#ffe75a', '#58d878', '#46b8ff', '#b27bff'];
 
@@ -28,6 +38,8 @@ export class Fx {
     this.rings.push({ x, y, age: 0, col: cols[0], r: power * .42 });
   }
   debris(x, y, n, shape, col = '#b8a07a', power = 420) { for (let i = 0; i < n; i++) this.add({ x: x + rand(-40, 40), y: y + rand(-30, 30), vx: rand(-1, 1) * power, vy: rand(-1.3, -.2) * power, size: rand(6, 17), life: rand(.8, 1.5), col, shape, g: 1300, drag: .5, vr: rand(-10, 10), solid: true }); }
+  /** White feathers that sail down slowly. */
+  feathers(x, y, n = 10) { if (calm()) n = 3; for (let i = 0; i < n; i++) this.add({ x, y, vx: rand(-420, 420), vy: rand(-420, -60), size: rand(9, 17), life: rand(1.2, 2.2), col: '#ffffff', shape: 'feather', g: 190, drag: 1.7, vr: rand(-3, 3), solid: true }); }
   smoke(x, y, n = 16, spread = 60, col = ['#8f83a8', '#6a5f84']) { for (let i = 0; i < n; i++) this.add({ x: x + rand(-spread, spread), y: y + rand(-12, 12), vx: rand(-90, 90), vy: rand(-110, -20), size: rand(12, 34), life: rand(.7, 1.5), col: any(col), shape: 'smoke', g: -60 }); }
   dust(n = 24) { for (let i = 0; i < n; i++) this.add({ x: rand(0, innerWidth), y: rand(-60, 20), vy: rand(80, 260), size: rand(3, 9), life: rand(1, 2), col: any(['#a58a68', '#6e5a48']), shape: 'rock', g: 500, drag: .2, solid: true }); }
   confetti() { for (let i = 0; i < 120; i++) this.add({ x: rand(0, innerWidth), y: rand(-innerHeight * .6, -10), vx: rand(-40, 40), vy: rand(120, 300), size: rand(5, 10), life: rand(2.6, 4.6), col: any(PARTY), shape: i % 4 ? 'paper' : 'star', g: 60, drag: .3, vr: rand(-9, 9), solid: true }); }
@@ -56,7 +68,7 @@ export class Fx {
   async hurl(kind, from, onHit) {
     this.guard.on = 1; const n = 4;
     const goal = i => ({ x: innerWidth * (.5 + (i - (n - 1) / 2) * .2), y: innerHeight * (.66 + (i % 2) * .08) });
-    const land = q => { this.guard.hit = 1; onHit?.(); this.debris(q.x, q.y, 9, kind, '#a9b0c6'); this.boom(q.x, q.y, Math.min(innerWidth, innerHeight) * .5, '#46b8ff', 350); };
+    const land = q => { this.guard.hit = 1; onHit?.(); const [bits, splash] = LANDS[kind] || [[[kind, '#a9b0c6']], '#46b8ff']; bits.forEach(([shape, col]) => this.debris(q.x, q.y, Math.ceil(9 / bits.length), shape, col)); this.boom(q.x, q.y, Math.min(innerWidth, innerHeight) * .5, splash, 350); };
     if (kind === 'fire') { // a stream of comic flames
       const W = innerWidth, S = Math.min(W, innerHeight); await Promise.all(Array.from({ length: 10 }, async (_, i) => { await new Promise(r => setTimeout(r, i * 110)); const b = { x: W * .5 + (from.x - W * .5) * .5 + Math.sin(i * 1.9) * W * .24, y: innerHeight * (.68 + (i % 3) * .05) }, c = i % 2 ? '#ffb02e' : '#ff6a1e';
         await this.shoot(from, b, 1, c, 420, { end: 1.9, w: S * .2, via: Math.sin(i * 2.7) * 40 }); this.guard.hit = 1; this.boom(b.x, b.y, S * .42, c, 320); if (i % 4 === 1) onHit?.(); })); }

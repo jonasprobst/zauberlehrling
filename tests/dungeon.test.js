@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { planDungeon, themeOf } from '../js/scene.js';
 import { MONSTERS } from '../js/monsters.js';
 import { BOSSES } from '../js/bosses.js';
@@ -33,6 +33,11 @@ test('every picture is there', () => {
   const need = [...MONSTERS.flatMap(m => ['idle', 'hit', 'dead'].map(p => m.id + '-' + p)), ...BOSSES.flatMap(b => ['hall-' + b.id, ...['idle', 'attack', 'hit', 'laugh', 'weak', 'dead', 'bye'].map(p => b.id + '-' + p)])];
   for (let i = 0; i < 60; i++) plan().forEach(r => { if (r.kind !== 'boss') need.push(...pics(r)); if (r.egg) need.push('egg-' + r.egg, `egg-${r.egg}-tap`); });
   assert.deepEqual([...new Set(need)].filter(n => !existsSync(new URL(`../img/${n}.webp`, import.meta.url))), []);
+});
+test('every sound is there', () => {
+  const js = readFileSync(new URL('../js/sound.js', import.meta.url), 'utf8'), files = js.match(/FILES = '([^']+)'/)[1].split(' ');
+  assert.deepEqual(files.filter(n => !existsSync(new URL(`../snd/${n}.mp3`, import.meta.url))), []);
+  assert.deepEqual(BOSSES.flatMap(b => ['laugh-' + b.id, b.cry, b.throws, b.lands]).filter(n => n && !files.includes(n)), []);
 });
 test('every line is recorded', () => {
   const need = [...BOSSES.flatMap(b => [b.id, ...['wake', 0, 1, 2, 3, 4, 'bye'].map(k => `${b.id}-${k}`)]), 'hoer-mal', 'lies', 'alle', 'buch', 'lernen', ...[...'aeiou'].map(v => 'laut-' + v)];

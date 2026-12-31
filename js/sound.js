@@ -1,7 +1,7 @@
 // Recorded sounds (snd/*.mp3) and small synthesised ones.
 import { db } from './store.js';
 let ctx, out, noiseBuf;
-const FILES = 'balloon bark bat book cast clatter crumble eyes fire gate giggle hatch hit iron laugh-drache laugh-koenig laugh-steingott lid pop portrait run shield shrooms sink snore socket spin splat squeak step switch tentacle toilet torches wake win'.split(' '), bufs = {};
+const FILES = 'balloon bark bat boing book cast clatter cluck crumble egg eyes fire gate giggle hatch hit iron laugh-drache laugh-gack laugh-koenig laugh-ratte laugh-schlange laugh-steingott lay lid pop portrait run shield shrooms sink snore socket soup spin spit splat squeak step switch tentacle tiptoe toilet torches wake win'.split(' '), bufs = {};
 const VOICES = 'slime knochiger bat guard wurm toad ritter pilz sandwurm hund'.split(' ').map(m => 'm-' + m); // the noises of the small monsters
 export function audio() {
   if (!ctx) {

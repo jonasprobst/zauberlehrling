@@ -1,4 +1,4 @@
-# Zauberlehrling – Concept (3.2)
+# Zauberlehrling – Concept (3.3)
 
 *Locked. Changes from here on are decided together.*
 
@@ -33,7 +33,7 @@ Small dungeon creatures such as slime blobs, bats and skeletons, clearly smaller
 Every reading is a hit. Then the syllable becomes a glowing rune in its own colour and takes its place at the top of the screen.
 
 ### 3. Boss: cast the spell
-This is the heart of the game. The five runes fly into the sleeping skull lock of the iron door, each one spoken on the way. The door opens on two glowing eyes, and the boss introduces itself. There are three to begin with, each with its own entrance, attacks and way of losing: **Steingott**, **Knochenkönig** and **Drachenmutter**. More can follow. The five runes line up as a nonsense spell:
+This is the heart of the game. The five runes fly into the sleeping skull lock of the iron door, each one spoken on the way. The door opens on two glowing eyes, and the boss introduces itself. There are six, each with its own hall, voice, things to throw and way of losing: **Steingott**, **Knochenkönig**, **Drachenmutter**, **Rattenkoch** (throws cheese), **General Gack** (a chicken, throws eggs) and **Hüpfschlange** (bounces and spits slime). A boss that is not in the book yet comes first. The five runes line up as a nonsense spell:
 
 > **KE · LI · RA · MO · TU**
 
@@ -41,7 +41,7 @@ This is the heart of the game. The five runes fly into the sleeping skull lock o
 2. **Cast:** now the whole spell, two runes at a time: **KELI!** – **RAMO!** – **TU!** (Adults can choose three, four or all five at once.) Neighbouring runes never make a real word. There is time: pausing between the syllables is fine. The runes you said rise from the tablet and circle the boss, faster with every part. When all five are up they spin wildly, crash into the boss one after the other, and it falls.
 
 ### 4. Reward: the book of magic
-The boss leaves in a silly way: the king runs off in his underpants, the stone god goes back to sleep with his teddy, the dragon's egg hatches. Then the book drops in, opens, and the spell is written into it, on its own page with the defeated boss. The book fills up dungeon by dungeon. Open a page and read the spell aloud, and you see its magic again.
+The boss leaves in a silly way: the king runs off in his underpants, the stone god goes back to sleep with his teddy, the dragon's egg hatches, the rat falls into its own soup and stays for a bath, the chicken lays a golden egg by accident and tiptoes off, the snake jumps too high and gets stuck in the ceiling. Then the book drops in, opens, and the spell is written into it, on its own page with the defeated boss. The book fills up dungeon by dungeon. Open a page and read the spell aloud, and you see its magic again.
 
 ## When it goes wrong
 

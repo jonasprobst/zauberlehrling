@@ -136,8 +136,8 @@ const desk = on => { $('#desk').classList.toggle('off', !on); $('#wand').classLi
 async function dungeon() {
   const sig = begin('dungeon'), five = pickFive(me), trouble = {};
   const gang = shuffle(MONSTERS.filter(m => !(me.lastGang || []).includes(m.id))).slice(0, 5).map(m => m.id);
-  const boss = rnd(BOSSES.filter(b => b.id !== me.lastBoss && !me.book.slice(-1).some(e => e.boss === b.id))).id;
-  const rooms = planDungeon(gang, boss, me.lastEggs); let n = 0; me.lastEggs = rooms.filter(r => r.egg).map(r => r.egg); save();
+  const other = BOSSES.filter(b => b.id !== me.lastBoss && b.id !== me.book.at(-1)?.boss), unseen = other.filter(b => !me.book.some(e => e.boss === b.id)), quick = bossOf(new URLSearchParams(location.search).get('boss')), boss = quick?.id || rnd(unseen.length ? unseen : other).id; // whoever is not in the book yet comes first; ?boss=gack goes straight to that one, for testing
+  const rooms = planDungeon(gang, boss, me.lastEggs); let n = 0; me.lastEggs = rooms.filter(r => r.egg).map(r => r.egg); save(); if (quick) { rooms.splice(2, rooms.length - 4); n = five.length; }
   screen.innerHTML = ''; scene.robe = me.color; scene.start(rooms); actor.enter(); drawWand(); desk(false); runeBar(five, 0); $('#slots').innerHTML = '';
   guard(ahead(rooms, five, gang, boss, sig));
   await film(sig, cut => gateFilm(cut, { scene, fx }), true); actor.enter();
@@ -244,10 +244,13 @@ async function film(sig, script, bare = false) {
 const quake = () => { replay($('#world'), 'quake'); fx.dust(14); };
 const flash = () => replay($('#flash'), 'go');
 
+// a boss leaps at us, and what we hear then
+const lunge = (b, ms) => b.jumpy ? actor.bounce(1, ms || 700) : actor.lunge(ms), cry = b => b.cry ? sound(b.cry) : sfx.roar(b.roar);
+
 async function entrance(b, cut) {
-  const v = b.id === 'drache' ? .9 : b.id === 'koenig' ? 1.3 : .7;
   await cut.wait(150); cut.do(() => { actor.pose('laugh'); sound('laugh-' + b.id); quake(); }); if (!cut.skipped) await cut.race(actor.giggle()); if (!cut.skipped) await cut.race(actor.giggle());
-  cut.do(() => actor.pose('idle')); await cut.wait(200); cut.do(() => actor.pose('laugh')); await cut.talk(b.wake, `v/${b.id}-wake`); cut.do(() => { actor.pose('attack', 900); actor.lunge(); sfx.roar(v); quake(); });
+  if (b.jumpy) { cut.do(() => { for (let i = 0; i < 3; i++) sound('boing', { at: .12 + i * .52, rate: 1 + i * .12, vol: .6 }); }); if (!cut.skipped) await cut.race(actor.bounce(3, 520)); cut.do(quake); }
+  cut.do(() => actor.pose('idle')); await cut.wait(200); cut.do(() => actor.pose('laugh')); await cut.talk(b.wake, `v/${b.id}-wake`); cut.do(() => { actor.pose('attack', 900); lunge(b); cry(b); quake(); if (b.feathers) fx.feathers(actor.mid.x, actor.mid.y, 12); });
   await cut.wait(350); cut.do(() => sfx.drums()); await cut.wait(500); actor.pose('laugh'); await cut.talk(b.me, 'v/' + b.id); await cut.wait(350); actor.pose('idle');
 }
 
@@ -259,17 +262,17 @@ async function bossFight(b, five, trouble, sig) {
     const r = await cast(five[i], trouble, sig, () => { actor.pose('laugh', 800); actor.giggle(); sfx.grunt(.6, true); });
     $('#desk').classList.add('off'); // read once is enough here, so the rune goes away until the next one
     await fire(r, sig, 1.25); hush(1400); if (i === 2) actor.rest = 'weak';
-    sfx.hit(i); sfx.thud(); actor.pose('hit', 620); actor.ouch(600); impact(b.bits, .8); replay($('#world'), 'shake');
+    sfx.hit(i); sfx.thud(); actor.pose('hit', 620); actor.ouch(600); impact(b.bits, .8); if (b.feathers) fx.feathers(actor.mid.x, actor.mid.y); replay($('#world'), 'shake');
     runeBar(five, 5, -1, i + 1); const taunt = say(b.taunt[i], `v/${b.id}-${i}`); await wait(850, sig);
     if (i === 1 || i === 3) { // the boss strikes back, the runes protect you
-      desk(false); fx.orb.on = false; actor.pose('laugh'); await actor.giggle(500); still(sig); actor.pose('attack', 1500); actor.lunge(1000); if (b.hurl === 'fire') sound('fire'); else sfx.roar(b.id === 'koenig' ? 1.3 : .8); await wait(260, sig); const m = actor.mid;
-      await fx.hurl(b.hurl, { x: m.x, y: m.y - m.s * .1 }, () => { sfx.shield(); replay($('#world'), 'shake'); }); still(sig);
+      desk(false); fx.orb.on = false; actor.pose('laugh'); await actor.giggle(500); still(sig); actor.pose('attack', 1500); lunge(b, 1000); if (b.throws) sound(b.throws); else sfx.roar(b.roar); await wait(260, sig); const m = actor.mid;
+      await fx.hurl(b.hurl, { x: m.x, y: m.y - m.s * .1 }, () => { sfx.shield(); if (b.lands) sound(b.lands, { rate: .9 + Math.random() * .25 }); replay($('#world'), 'shake'); }); still(sig);
     } else await wait(350, sig);
     await taunt; still(sig);
   }
   // 2. cast: the whole spell, a few runes at a time
   const parts = portions(five, me.word), rune = $('#rune');
-  hideBubble(); actor.pose('attack', 900); actor.lunge(); sfx.roar(.8); sfx.drums(); quake(); dim(.55, 700); runeBar(five, 5); await wait(1000, sig); actor.pose('idle');
+  hideBubble(); actor.pose('attack', 900); lunge(b); cry(b); sfx.drums(); quake(); dim(.55, 700); runeBar(five, 5); await wait(1000, sig); actor.pose('idle');
   for (const [k, at] of parts.entries()) {
     const n = at.length, N = at.reduce((c, i) => c + five[i].length, 0), done = k === parts.length - 1, circle = () => { const m = actor.mid, t = tablet.getBoundingClientRect(), low = m.x + m.s * .4 > t.left && m.x - m.s * .4 < t.right ? t.top : innerHeight, w = Math.min(innerWidth, innerHeight) * .17; Object.assign(fx.ring, { x: m.x, y: m.y, w, rx: Math.min(m.s * .56, innerWidth - m.x - w * .55, m.x - w * .55), ry: Math.max(w, Math.min(m.s * .5, low - m.y - w * .7, m.y - spot($('#runes')).y - w)) }); };
     [...$('#runes').children].forEach((e, i) => { e.classList.toggle('now', at.includes(i)); e.classList.toggle('used', i < at[0]); });
@@ -288,15 +291,47 @@ async function bossFight(b, five, trouble, sig) {
   // 3. down it goes
   await film(sig, async cut => {
     actor.pose('dead'); actor.drop(480); const c = to;
-    if (b.id === 'steingott') { sound('crumble'); quake(); for (let i = 0; i < 3; i++) { cut.do(() => { fx.bits(c.x, c.y + i * 20, b.bits, 12, 1.1); fx.smoke(c.x, c.y + c.s * .3, 10, 170, ['#b8a07a', '#8a7454']); }); await cut.wait(330); } await cut.wait(700); cut.do(() => { actor.pose('bye'); actor.hop(); sound('pop'); }); await cut.talk(b.bye, `v/${b.id}-bye`); cut.do(() => sound('snore')); await cut.wait(1500); }
-    else if (b.id === 'koenig') { sound('lid'); await cut.wait(1200); await cut.talk(b.bye, `v/${b.id}-bye`); actor.pose('bye'); cut.do(() => sound('run')); await cut.play(actor.el, Array.from({ length: 13 }, (_, j) => ({ transform: `translate(${(j / 12) ** 1.5 * innerWidth * 1.15}px,${j % 2 && !calm() ? -7 : 0}%) rotate(${calm() ? 0 : j % 2 ? 5 : -3}deg)` })), { duration: 1350, fill: 'forwards' }); }
-    else { sound('balloon'); await cut.wait(1300); cut.do(() => { sound('hatch'); actor.move([0, -1, 1, -1, 1, 0].map(k => ({ transform: `rotate(${k * 2}deg)` })), 700); }); await cut.wait(1100); cut.do(() => { const x = c.x + c.s * .27, y = c.y + c.s * .3; actor.pose('bye'); actor.hop(); fx.boom(x, y, c.s * .5, '#ffc62e'); fx.bits(x, y, ['#fff3d6', '#e0453f'], 14, .7); }); await cut.talk(b.bye, `v/${b.id}-bye`); await cut.wait(500); }
+    await FAREWELL[b.id](cut, c, () => cut.talk(b.bye, `v/${b.id}-bye`), b);
   });
 }
 
+// how each boss leaves the stage: c = where it stands, bye = its last words
+const FAREWELL = {
+  // crumbles, and goes back to sleep with his teddy
+  async steingott(cut, c, bye, b) { sound('crumble'); quake(); for (let i = 0; i < 3; i++) { cut.do(() => { fx.bits(c.x, c.y + i * 20, b.bits, 12, 1.1); fx.smoke(c.x, c.y + c.s * .3, 10, 170, ['#b8a07a', '#8a7454']); }); await cut.wait(330); } await cut.wait(700); cut.do(() => { actor.pose('bye'); actor.hop(); sound('pop'); }); await bye(); cut.do(() => sound('snore')); await cut.wait(1500); },
+  // runs away in his underpants
+  async koenig(cut, c, bye) { sound('lid'); await cut.wait(1200); await bye(); actor.pose('bye'); cut.do(() => sound('run')); await cut.play(actor.el, Array.from({ length: 13 }, (_, j) => ({ transform: `translate(${(j / 12) ** 1.5 * innerWidth * 1.15}px,${j % 2 && !calm() ? -7 : 0}%) rotate(${calm() ? 0 : j % 2 ? 5 : -3}deg)` })), { duration: 1350, fill: 'forwards' }); },
+  // the egg hatches
+  async drache(cut, c, bye) { sound('balloon'); await cut.wait(1300); cut.do(() => { sound('hatch'); actor.move([0, -1, 1, -1, 1, 0].map(k => ({ transform: `rotate(${k * 2}deg)` })), 700); }); await cut.wait(1100); cut.do(() => { const x = c.x + c.s * .27, y = c.y + c.s * .3; actor.pose('bye'); actor.hop(); fx.boom(x, y, c.s * .5, '#ffc62e'); fx.bits(x, y, ['#fff3d6', '#e0453f'], 14, .7); }); await bye(); await cut.wait(500); },
+  // falls into his own soup, likes it, and stays for a bath
+  async ratte(cut, c, bye) {
+    const soup = (n, k) => fx.bits(c.x, c.y - c.s * .02, ['#9fbf3c', '#7d9a2a', '#d8e88a'], n, k);
+    sound('soup'); quake(); cut.do(() => soup(30, 1.3)); await cut.wait(500);
+    for (let i = 0; i < 2; i++) { cut.do(() => { actor.move([0, -1, 1, -1, 1, 0].map(k => ({ transform: `rotate(${k * 2.5}deg)` })), 600); soup(7, .7); }); await cut.wait(700); }
+    cut.do(() => { actor.pose('bye'); actor.hop(); sound('pop'); soup(12, .8); }); await cut.wait(250); await bye(); cut.do(() => { sound('squeak'); actor.giggle(700); }); await cut.wait(900);
+  },
+  // lays a golden egg by accident and tiptoes away with it
+  async gack(cut, c, bye) {
+    actor.pose('weak'); cut.do(() => { sound('cluck', { rate: 1.15, vol: .5 }); actor.move(Array.from({ length: 13 }, (_, j) => ({ transform: `translateX(${j % 2 ? 1.2 : -1.2}%) scale(${1 + j * .006},${1 - j * .012})` })), 1000); }); await cut.wait(1000);
+    actor.pose('dead'); cut.do(() => { const x = c.x, y = c.y + c.s * .33; sound('lay'); actor.hop(260); fx.feathers(c.x, c.y, 14); fx.boom(x, y, c.s * .5, '#ffc62e'); fx.burst(x, y, 24, 320, ['#ffc62e', '#fff6d8', '#ffe75a']); sfx.rune(); }); await cut.wait(1700);
+    cut.do(() => { actor.pose('bye'); actor.hop(); }); await bye(); const far = innerWidth - c.x + c.s * .6, N = 8; cut.do(() => { sound('tiptoe'); sound('tiptoe', { at: 1.5 }); });
+    await cut.play(actor.el, Array.from({ length: N * 2 + 1 }, (_, j) => ({ transform: `translate(${Math.ceil(j / 2) / N * far}px,${j % 2 && !calm() ? -5 : 0}%) rotate(${calm() ? 0 : j % 2 ? 4 : -2}deg)` })), { duration: 2600, fill: 'forwards' });
+  },
+  // jumps much too high and gets stuck in the ceiling
+  async schlange(cut, c, bye) {
+    const up = c.y - c.s * .49 - innerHeight * .08, body = actor.body, land = `translateY(${-up}px)`; sound('spin'); await cut.wait(650); cut.do(() => sound('gate', { rate: 1.6, vol: .3, len: .7 }));
+    await cut.play(body, [{ transform: 'none' }, { transform: 'scale(1.16,.62)' }], { duration: calm() ? 1 : 700, easing: 'ease-out', fill: 'forwards' }); cut.do(() => sound('boing')); actor.el.querySelector('.shadow').style.opacity = .35;
+    await cut.play(body, [{ transform: 'scale(1.16,.62)' }, { transform: `translateY(${-up - c.s * .55}px) scale(.86,1.2)` }], { duration: calm() ? 1 : 230, easing: 'ease-in', fill: 'forwards' });
+    body.getAnimations().forEach(a => a.cancel()); Object.assign(body.style, { transform: land, transformOrigin: '50% 4%' }); actor.pose('bye');
+    cut.do(() => { sound('crumble'); sfx.thud(); quake(); fx.debris(c.x, innerHeight * .08 + c.s * .1, 16, 'rock', '#6a6478', 300); fx.smoke(c.x, innerHeight * .08 + c.s * .12, 14, c.s * .3); }); await cut.wait(900);
+    if (!calm()) cut.play(body, Array.from({ length: 11 }, (_, j) => ({ transform: `${land} rotate(${(j % 2 ? 5 : -5) * (1 - j / 14) * (j && j < 10 ? 1 : 0)}deg)`, easing: 'ease-in-out' })), { duration: 4600 });
+    await bye(); cut.do(() => { sound('boing', { rate: 1.3, vol: .4 }); fx.dust(10); }); await cut.wait(900);
+  },
+};
+
 // ── the book of magic ──
 // how a beaten boss looks in the book
-const beaten = id => src(`${id}-${id === 'koenig' ? 'dead' : 'bye'}`);
+const beaten = id => src(`${id}-${['koenig', 'schlange'].includes(id) ? 'dead' : 'bye'}`);
 const bookHtml = (e, pic = beaten(e.boss), cls = '') => `<div class="book ${cls}"><img class="paper" src="${src('book')}" alt=""><img class="foe" src="${pic}" alt="${bossOf(e.boss).name}"><div class="spell">${portions(e.five, me.word).map(at => `<div>${spellHtml(e.five, at, e.style, 'b')}</div>`).join('')}</div></div>`;
 /** Write the spell as large as the page allows, one portion per line. */
 function fit(book) {
